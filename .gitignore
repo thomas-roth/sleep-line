@@ -1,0 +1,28 @@
+# KiCad
+*.lck
+*-backups/
+.history/
+fp-info-cache
+*.kicad_prl
+_autosave-*
+*.bak
+\#auto_saved_files\#
+
+# KiCad reports (regenerate with kicad-cli)
+*.rpt
+
+# Freerouting intermediates
+*.dsn
+*.ses
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Editors and OS
+.vscode/
+.idea/
+.zed/
+.DS_Store
+*~
