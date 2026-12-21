@@ -1,0 +1,1107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SleepLine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#dfe4e8; --surface:rgba(244,247,249,.86); --seg:rgba(52,64,76,.07);
+  --line:rgba(44,58,72,.16); --text:#404040; --muted:#5f6366;
+  --accent:#00876C; --accent-ink:#ffffff; --sage:#4664AA;
+  --scene-bg:#dfe4e8; --floor:#d9dfe4; --grid:#cbd3da; --grid-major:#bac4cc;
+  --leader:#59636b; --shadow-op:.2; --menu:#f4f7f9;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#141a20; --surface:rgba(23,30,37,.84); --seg:rgba(151,164,174,.09);
+    --line:rgba(151,164,174,.17); --text:#e1e6ea; --muted:#97a4ae;
+    --accent:#33b394; --accent-ink:#04211a; --sage:#8fa6dc;
+    --scene-bg:#141a20; --floor:#171e25; --grid:#1f2830; --grid-major:#29353f;
+    --leader:#97a4ae; --shadow-op:.42; --menu:#1b232b;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#141a20; --surface:rgba(23,30,37,.84); --seg:rgba(151,164,174,.09);
+  --line:rgba(151,164,174,.17); --text:#e1e6ea; --muted:#97a4ae;
+  --accent:#33b394; --accent-ink:#04211a; --sage:#8fa6dc;
+  --scene-bg:#141a20; --floor:#171e25; --grid:#1f2830; --grid-major:#29353f;
+  --leader:#97a4ae; --shadow-op:.42; --menu:#1b232b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font-family:"IBM Plex Sans",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:var(--accent);color:var(--accent-ink)}
+#c{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+#labels{position:fixed;inset:0;pointer-events:none}
+.num,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+
+/* left column */
+.left{position:fixed;top:16px;left:16px;width:312px;display:flex;flex-direction:column;gap:12px;
+  max-height:calc(100% - 140px);overflow:auto;scrollbar-width:thin}
+.brief{padding:16px 18px 14px}
+.brief h1{margin:0;font-size:1.2rem;font-weight:600;letter-spacing:-.015em}
+.brief p{margin:6px 0 12px;font-size:.86rem;line-height:1.45;color:var(--muted)}
+.specs{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.8rem}
+.specs dt{color:var(--muted)}
+.specs dd{margin:0;font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;font-size:.76rem;text-align:right}
+.specs dd.axes{font-family:"IBM Plex Sans",sans-serif;font-size:.75rem;color:var(--muted);margin-bottom:-2px}
+.foot{margin:12px 0 0;font-size:.72rem;color:var(--muted);line-height:1.4}
+.card{padding:14px 18px 15px}
+.card h2{margin:0;font-size:.95rem;font-weight:600;letter-spacing:-.01em}
+.card .spec{margin:4px 0 0;font-family:"IBM Plex Mono",monospace;font-size:.74rem;color:var(--sage)}
+.card p{margin:8px 0 0;font-size:.8rem;line-height:1.45;color:var(--muted)}
+.card .pin{margin-top:8px;font-size:.7rem;color:var(--muted)}
+.card.empty h2{font-weight:500;color:var(--muted);font-size:.84rem}
+
+/* top-right */
+.cams{position:fixed;top:16px;right:16px;display:flex;gap:6px;padding:5px;flex-wrap:wrap;justify-content:flex-end}
+.cams button,.chip{border:0;background:transparent;color:var(--muted);font:500 .78rem/1 "IBM Plex Sans",sans-serif;
+  padding:8px 11px;border-radius:999px;cursor:pointer}
+.cams button:hover,.chip:hover{color:var(--text);background:var(--seg)}
+.cams .sep{width:1px;background:var(--line);margin:4px 2px}
+#theme{display:inline-flex;align-items:center;padding:6px 9px}
+#theme svg{width:16px;height:16px;display:block}
+
+/* height stack */
+.stack{position:fixed;right:16px;top:50%;transform:translateY(-50%);padding:14px 16px;width:210px}
+.stack h3{margin:0 0 10px;font-size:.8rem;font-weight:600}
+.stack .rows{display:flex;gap:12px;align-items:stretch}
+.stack .bar{width:22px;display:flex;flex-direction:column;border-radius:4px;overflow:hidden;border:1px solid var(--line)}
+.stack .bar i{display:block}
+.stack ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;flex:1}
+.stack li{display:flex;justify-content:space-between;align-items:center;font-size:.72rem;color:var(--muted);gap:8px}
+.stack li b{font-weight:400;font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;color:var(--text)}
+.stack .total{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:.78rem}
+.stack .total b{font-family:"IBM Plex Mono",monospace;font-weight:500;color:var(--accent)}
+
+/* dock */
+.dock{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);
+  padding:10px 14px 9px;display:flex;flex-direction:column;gap:8px}
+.dock .row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center}
+.group{display:flex;align-items:center;gap:8px}
+.glabel{font-size:.72rem;color:var(--muted)}
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--seg)}
+.seg button{border:0;background:transparent;color:var(--muted);font:500 .79rem/1 "IBM Plex Sans",sans-serif;
+  padding:7px 11px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+.seg button:hover{color:var(--text)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.chip[aria-pressed="true"]{color:var(--accent-ink);background:var(--accent)}
+.range{display:flex;align-items:center;gap:8px}
+.range input{width:130px;accent-color:var(--accent)}
+.range output{font-size:.72rem;min-width:62px;color:var(--text)}
+.status{font-size:.75rem;color:var(--muted);text-align:center;line-height:1.35;min-height:1.35em}
+.status b{color:var(--text);font-weight:500}
+.led-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--line)}
+.led-dot.on{background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* leader tags */
+.tag{font:500 11px/1.2 "IBM Plex Sans",sans-serif;padding:4px 8px;border-radius:7px;background:var(--surface);
+  border:1px solid var(--line);color:var(--text);white-space:nowrap;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.tag span{margin-left:6px;color:var(--muted);font:400 10.5px "IBM Plex Mono",monospace}
+.tag.ref{padding:3px 7px 4px;line-height:1.25}
+.tag.ref b{margin-right:5px;font:500 10.5px "IBM Plex Mono",monospace;color:var(--sage)}
+.tag.ref small{display:block;font:400 10px "IBM Plex Sans",sans-serif;color:var(--muted)}
+
+/* label filter */
+.lbl{position:relative}
+.chip .cnt{margin-left:6px;font:500 .7rem "IBM Plex Mono",monospace;opacity:.75}
+.lblmenu{position:absolute;right:0;bottom:calc(100% + 12px);width:300px;padding:8px 8px 10px;z-index:5;text-align:left;background:var(--menu);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.lblmenu[hidden]{display:none}
+.lm-head{display:flex;align-items:center;gap:2px;padding:0 2px 6px 8px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.lm-head span{flex:1;font-size:.8rem;font-weight:600}
+.lblmenu ul{list-style:none;margin:0;padding:0}
+.lblmenu li{display:flex;align-items:center;gap:4px;padding:0 0 0 8px;border-radius:9px;transition:opacity .2s}
+.lblmenu li:hover{background:var(--seg)}
+.lblmenu li.off-view label>span{opacity:.6}
+.lblmenu label{flex:1;display:flex;align-items:flex-start;gap:9px;padding:6px 0;cursor:pointer;font-size:.8rem;line-height:1.3}
+.lblmenu input{margin:2px 0 0;accent-color:var(--accent)}
+.lblmenu label small{display:block;margin-top:1px;font-size:.68rem;color:var(--muted)}
+.lblmenu .only,.lm-head button{border:0;background:transparent;color:var(--muted);font:500 .72rem/1 "IBM Plex Sans",sans-serif;
+  padding:7px 9px;border-radius:999px;cursor:pointer}
+.lblmenu .only:hover,.lm-head button:hover{color:var(--text);background:var(--seg)}
+.lm-hint{margin:6px 8px 0;font-size:.75rem;line-height:1.35;color:var(--muted)}
+
+#fail{position:fixed;inset:0;display:none;place-items:center;padding:24px;text-align:center;color:var(--muted)}
+
+@media (max-width:980px){ .stack{display:none} }
+@media (max-width:720px){
+  .left{top:12px;left:12px;right:12px;width:auto;max-height:44%}
+  .brief p,.foot{display:none}
+  .specs{grid-template-columns:auto 1fr}
+  .cams{display:none}
+  .card.empty{display:none}
+  .dock{bottom:12px;padding:8px 10px}
+  .range input{width:100px}
+  .seg button{padding:7px 9px;font-size:.75rem}
+}
+@media (prefers-reduced-motion:reduce){ .seg button,.lblmenu li{transition:none} }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="3D model of the neck pod: carrier PCB, XIAO and battery in a two-part enclosure"></canvas>
+<div id="labels"></div>
+
+<div class="left">
+  <section class="brief panel">
+    <h1>SleepLine</h1>
+    <p>Carrier PCB under the XIAO, battery in a floor pocket beside it. Two-part snap enclosure.</p>
+    <dl class="specs">
+      <dt aria-hidden="true"></dt><dd class="axes">length × width × height</dd>
+      <dt>Enclosure</dt><dd>46.2 × 32.7 × 15.4 mm</dd>
+      <dt>Carrier PCB</dt><dd>19 × 28.5 × 1.6 mm</dd>
+      <dt>Battery</dt><dd>27 × 20.5 × 4.2 mm</dd>
+      <dt>Charge</dt><dd>67 mA → ≈4.0 V (85 %)</dd>
+      <dt>Walls</dt><dd>1.6 mm, split at 5.5 mm</dd>
+    </dl>
+  </section>
+  <section class="card panel empty" id="card" aria-live="polite">
+    <h2>Point at a part for details. Click to focus on it.</h2>
+  </section>
+</div>
+
+<nav class="cams panel" aria-label="Camera">
+  <button data-cam="iso">Iso</button>
+  <button data-cam="front">USB side</button>
+  <button data-cam="back">Cable end</button>
+  <button data-cam="top">Top</button>
+  <span class="sep"></span>
+  <button id="theme" aria-label="Switch to light theme" title="Switch to light theme"></button>
+</nav>
+
+<aside class="stack panel" aria-label="Height stack">
+  <h3>Height stack</h3>
+  <div class="rows"><div class="bar" id="bar"></div><ol id="stackList"></ol></div>
+  <div class="total"><span>Outer height</span><b>15.4 mm</b></div>
+</aside>
+
+<div class="dock panel">
+  <div class="row">
+    <div class="group"><span class="glabel" id="vlabel">View</span>
+      <div class="seg" id="view" role="group" aria-labelledby="vlabel">
+        <button data-v="closed" aria-pressed="true" title="1">Closed</button>
+        <button data-v="open" aria-pressed="false" title="2">Open</button>
+        <button data-v="xray" aria-pressed="false" title="3">X-ray</button>
+        <button data-v="exploded" aria-pressed="false" title="4">Exploded</button>
+        <button data-v="bare" aria-pressed="false" title="5">No enclosure</button>
+        <button data-v="board" aria-pressed="false" title="6">Board</button>
+      </div>
+    </div>
+    <div class="group"><span class="glabel" id="plabel">Power</span>
+      <div class="seg" id="power" role="group" aria-labelledby="plabel">
+        <button data-p="battery" aria-pressed="true">Battery</button>
+        <button data-p="charging" aria-pressed="false">Charging</button>
+        <button data-p="charged" aria-pressed="false">Charged</button>
+      </div>
+    </div>
+    <label class="group range"><span class="glabel">Section</span>
+      <input id="cut" type="range" min="-16" max="17" step="0.1" value="17" aria-label="Section cut position, front to back">
+      <output id="cutOut" class="num">off</output>
+    </label>
+    <div class="lbl">
+      <button class="chip" id="labelsBtn" aria-pressed="true" aria-expanded="false" aria-controls="lblMenu" title="Choose labels. L shows or hides all.">Labels<span class="cnt" id="lblCnt"></span></button>
+      <div class="lblmenu panel" id="lblMenu" hidden>
+        <div class="lm-head"><span>Show labels</span><button type="button" data-set="all">All</button><button type="button" data-set="none">None</button></div>
+        <ul id="lblList"></ul>
+        <p class="lm-hint">Each view shows only its own groups. “Only” also opens the matching view. Press L to show or hide all labels.</p>
+      </div>
+    </div>
+  </div>
+  <div class="status" id="status"></div>
+</div>
+
+<div id="fail">The 3D view could not start. It needs WebGL and loads three.js from cdn.jsdelivr.net.</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"
+} }
+</script>
+<script>
+  setTimeout(()=>{ if(!window.__podReady){ document.getElementById('fail').style.display='grid'; } }, 9000);
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const root = document.documentElement;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tok = n => getComputedStyle(root).getPropertyValue(n).trim();
+
+/* ---------- theme ---------- */
+const themeBtn = document.getElementById('theme');
+try { const t = localStorage.getItem('pod-theme'); if (t) root.dataset.theme = t; } catch {}
+const effectiveTheme = () => root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+function syncThemeBtn(){
+  const dark = effectiveTheme()==='dark', label = dark ? 'Switch to light theme' : 'Switch to dark theme';
+  themeBtn.innerHTML = dark ? SUN : MOON; themeBtn.setAttribute('aria-label', label); themeBtn.title = label;
+}
+syncThemeBtn();
+
+/* ---------- renderer / scene ---------- */
+const canvas = document.getElementById('c');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias:true }); }
+catch(e){ document.getElementById('fail').style.display='grid'; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.localClippingEnabled = true;
+
+const labelRenderer = new CSS2DRenderer({ element: document.getElementById('labels') });
+labelRenderer.setSize(innerWidth, innerHeight);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color();
+scene.fog = new THREE.Fog(0x000000, 170, 430);
+{ const pmrem = new THREE.PMREMGenerator(renderer), room = new RoomEnvironment();
+  scene.environment = pmrem.fromScene(room, 0.04).texture;
+  room.dispose(); pmrem.dispose(); }
+scene.environmentIntensity = 0.5;
+scene.environmentRotation.set(0, Math.PI * 0.3, 0);   // put the softbox highlight on the lid's front-right edge
+
+const camera = new THREE.PerspectiveCamera(30, innerWidth/innerHeight, 1, 2000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.minDistance = 35; controls.maxDistance = 360;
+controls.maxPolarAngle = Math.PI * 0.49;
+
+/* lights */
+/* three-point rig: warm key (the only shadow caster), cool low fill, cool rim; hemisphere as sky/ground bounce */
+scene.add(new THREE.HemisphereLight(0xdde6ee, 0x2b3036, 0.4));
+const key = new THREE.DirectionalLight(0xfff1e2, 2.3);
+key.position.set(45, 90, 60); key.castShadow = true;
+// tight frustum around the pod and the first part of both cables: sharper shadows from the same 2048² map
+Object.assign(key.shadow.camera, { left:-48, right:48, top:48, bottom:-48, near:60, far:180 });
+key.shadow.camera.updateProjectionMatrix();
+key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0002; key.shadow.normalBias = 0.03;
+key.shadow.radius = 3; key.shadow.intensity = 0.85;
+key.shadow.autoUpdate = false; key.shadow.needsUpdate = true;   // static scene: re-render only while parts move
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xd6e4f2, 0.55); fill.position.set(-50, 20, 70); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xcfe0ff, 0.9); rim.position.set(-70, 45, -60); scene.add(rim);
+
+/* floor: cutting-mat grid (unlit, exact token colours) + shadow catcher */
+const FLOOR_Y = -2.2;
+const floorCanvas = document.createElement('canvas'); floorCanvas.width = floorCanvas.height = 512;
+const floorTex = new THREE.CanvasTexture(floorCanvas);
+floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(50, 50);
+floorTex.colorSpace = THREE.SRGBColorSpace; floorTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(500, 500),
+  new THREE.MeshBasicMaterial({ map: floorTex, toneMapped:false }));
+floor.rotation.x = -Math.PI/2; floor.position.y = FLOOR_Y - 0.02; scene.add(floor);
+const shadowMat = new THREE.ShadowMaterial({ opacity: 0.3, dithering:true });
+const catcher = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), shadowMat);
+catcher.rotation.x = -Math.PI/2; catcher.position.y = FLOOR_Y - 0.01; catcher.receiveShadow = true; scene.add(catcher);
+/* contact shadow: soft radial blob that grounds the pod where the key-light shadow map has no occlusion */
+const blobTex = (()=>{ const s=256, cv=document.createElement('canvas'); cv.width=cv.height=s; const c=cv.getContext('2d');
+  const g=c.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2); g.addColorStop(0,'rgba(0,0,0,0.75)'); g.addColorStop(0.55,'rgba(0,0,0,0.35)'); g.addColorStop(1,'rgba(0,0,0,0)');
+  c.fillStyle=g; c.fillRect(0,0,s,s); const t=new THREE.CanvasTexture(cv); t.colorSpace=THREE.SRGBColorSpace; return t; })();
+const blobMat = new THREE.MeshBasicMaterial({ map:blobTex, transparent:true, depthWrite:false, toneMapped:false, dithering:true });
+const blob = new THREE.Mesh(new THREE.PlaneGeometry(62, 48), blobMat);
+blob.rotation.x = -Math.PI/2; blob.position.y = FLOOR_Y - 0.005; blob.renderOrder = -1; scene.add(blob);
+function drawFloor(){
+  const c = floorCanvas.getContext('2d');
+  c.fillStyle = tok('--floor'); c.fillRect(0,0,512,512);
+  c.strokeStyle = tok('--grid'); c.lineWidth = 2;
+  c.beginPath(); c.moveTo(256,0); c.lineTo(256,512); c.moveTo(0,256); c.lineTo(512,256); c.stroke();
+  c.strokeStyle = tok('--grid-major'); c.lineWidth = 5; c.strokeRect(0,0,512,512);
+  floorTex.needsUpdate = true;
+}
+
+/* ---------- helpers ---------- */
+const parts = [];
+const clipPlane = new THREE.Plane(new THREE.Vector3(0,0,-1), 400);
+const std = (color, o={}) => new THREE.MeshStandardMaterial({ color, roughness:o.r ?? 0.6, metalness:o.m ?? 0, ...(o.x||{}) });
+const phys = (color, o={}) => new THREE.MeshPhysicalMaterial({ color, roughness:o.r ?? 0.5, metalness:o.m ?? 0, ...(o.x||{}) });
+function add(parent, geo, material, x=0, y=0, z=0){
+  const m = new THREE.Mesh(geo, material); m.position.set(x,y,z);
+  m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
+}
+/* box placed by its bottom face (y0) */
+const boxB = (p, w,h,d, mt, x,y0,z) => add(p, new THREE.BoxGeometry(w,h,d), mt, x, y0+h/2, z);
+const rboxB = (p, w,h,d,r, mt, x,y0,z, seg=3) => add(p, new RoundedBoxGeometry(w,h,d,seg,r), mt, x, y0+h/2, z);
+function part(group, info){ group.userData.part = info; parts.push(group); return group; }
+function roundedRect(hx, hz, r){
+  const s = new THREE.Shape();
+  s.moveTo(-hx+r,-hz); s.lineTo(hx-r,-hz); s.absarc(hx-r,-hz+r,r,-Math.PI/2,0,false);
+  s.lineTo(hx,hz-r); s.absarc(hx-r,hz-r,r,0,Math.PI/2,false);
+  s.lineTo(-hx+r,hz); s.absarc(-hx+r,hz-r,r,Math.PI/2,Math.PI,false);
+  s.lineTo(-hx,-hz+r); s.absarc(-hx+r,-hz+r,r,Math.PI,1.5*Math.PI,false);
+  return s;
+}
+
+/* ---------- enclosure geometry: rounded-rect wall bands with exact openings ---------- */
+const E = { OX:23.1, OZ:16.35, R:3 };          // outer half-extents, corner radius (mm)
+function panelCells(u0,u1,v0,v1,cuts){
+  const us = new Set([u0,u1]), vs = new Set([v0,v1]), cl = [];
+  for (const c of cuts){
+    const a=Math.max(u0,c.u0), b=Math.min(u1,c.u1), p=Math.max(v0,c.v0), q=Math.min(v1,c.v1);
+    if (b-a>1e-6 && q-p>1e-6){ cl.push({u0:a,u1:b,v0:p,v1:q}); us.add(a); us.add(b); vs.add(p); vs.add(q); }
+  }
+  const U=[...us].sort((a,b)=>a-b), V=[...vs].sort((a,b)=>a-b), cells=[];
+  for (let j=0;j<V.length-1;j++){
+    let run=null;
+    for (let i=0;i<U.length-1;i++){
+      const mu=(U[i]+U[i+1])/2, mv=(V[j]+V[j+1])/2;
+      const hole = cl.some(c=>mu>c.u0&&mu<c.u1&&mv>c.v0&&mv<c.v1);
+      if (!hole){ if (run) run.u1=U[i+1]; else run={u0:U[i],u1:U[i+1],v0:V[j],v1:V[j+1]}; }
+      else if (run){ cells.push(run); run=null; }
+    }
+    if (run) cells.push(run);
+  }
+  return cells;
+}
+/* band [a,b] measured inward from the outer surface, from y0 to y1 */
+function ringBand(a, b, y0, y1, cuts={}, skipCorners=[]){
+  const { OX, OZ, R } = E, sx=OX-R, sz=OZ-R, t=b-a, geos=[];
+  const push = g => geos.push(g.index ? g.toNonIndexed() : g);
+  for (const [face,s] of [['front',1],['back',-1]])
+    for (const c of panelCells(-sx,sx,y0,y1,cuts[face]||[])){
+      const g = new THREE.BoxGeometry(c.u1-c.u0, c.v1-c.v0, t);
+      g.translate((c.u0+c.u1)/2, (c.v0+c.v1)/2, s*(OZ-(a+b)/2)); push(g);
+    }
+  for (const [face,s] of [['right',1],['left',-1]])
+    for (const c of panelCells(-sz,sz,y0,y1,cuts[face]||[])){
+      const g = new THREE.BoxGeometry(t, c.v1-c.v0, c.u1-c.u0);
+      g.translate(s*(OX-(a+b)/2), (c.v0+c.v1)/2, (c.u0+c.u1)/2); push(g);
+    }
+  /* corners: smooth cylinder surfaces + ring caps (no faceted seams) */
+  const h=y1-y0, ym=(y0+y1)/2, SEG=18;
+  for (const [ci,[cx,cz,th]] of [[sx,sz,0],[-sx,sz,Math.PI/2],[-sx,-sz,Math.PI],[sx,-sz,1.5*Math.PI]].entries()){
+    if (skipCorners.includes(ci)) continue;
+    const rO=R-a, rI=R-b;
+    // geometry stays consistently wound; the DoubleSide material shades inner faces correctly
+    for (const r of [rO, rI]){
+      const g=new THREE.CylinderGeometry(r,r,h,SEG,1,true,-th,Math.PI/2);
+      g.translate(cx,ym,cz); push(g);
+    }
+    for (const yy of [y1, y0]){
+      const g=new THREE.RingGeometry(rI,rO,SEG,1,th,Math.PI/2);
+      g.rotateX(Math.PI/2); g.translate(cx,yy,cz); push(g);
+    }
+  }
+  return mergeGeometries(geos);
+}
+function plate(y0, y1, holes=[]){
+  const s = roundedRect(E.OX, E.OZ, E.R);
+  for (const h of holes){ const p=new THREE.Path(); p.absarc(h.x,h.z,h.r,0,Math.PI*2,true); s.holes.push(p); }
+  const g = new THREE.ExtrudeGeometry(s,{ depth:y1-y0, bevelEnabled:false, curveSegments:28 });
+  g.rotateX(Math.PI/2); g.translate(0,y1,0); return g;
+}
+
+/* ---------- key dimensions (mm, board bottom = y 0) ---------- */
+const XC = -11.5;               // XIAO centre x
+const XZ = 3.75;                // XIAO centre z (USB edge flush with board front at z 14.25)
+const SOCK = 4.57;              // Samtec SLW-107-01-T-S insulator height (option B: XIAO sits directly on it)
+const XY0 = 1.6 + SOCK;         // XIAO PCB bottom
+const DS = SOCK - 3.0;          // stack growth against the old 3 mm placeholder
+const SPLIT = 5.5, CEIL = 10.0 + DS, TOP = 11.6 + DS;
+const LED = { x:-10.9, z:-8.4 };     // D1 centre, from NeckPod_Carrier.kicad_pcb
+/* JST-SH turned 90°: opening faces the left short wall. Body centre from the PCB; the opening sits
+   0.55 mm inside the board edge (x −21), because the mounting pads keep 0.3 mm copper-to-edge clearance. */
+const JST = { z:-10.0, gx:-18.325 };
+const USB = { y: XY0 + 1.2 + 1.6 };   // USB-C centre height ≈ 8.97
+
+const model = new THREE.Group(); scene.add(model);
+
+/* ================= ENCLOSURE ================= */
+/* FDM layer lines: a scalar bump texture (default colour space) driven by world-height UVs, 0.2 mm per layer */
+const layerTex = (()=>{ const h=64, cv=document.createElement('canvas'); cv.width=4; cv.height=h; const c=cv.getContext('2d');
+  for (let y=0;y<h;y++){ const v=0.5+0.5*Math.cos((y/h)*Math.PI*2*10); const g=Math.round(110+120*Math.pow(v,0.6)); c.fillStyle=`rgb(${g},${g},${g})`; c.fillRect(0,y,4,1); }
+  const t=new THREE.CanvasTexture(cv); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=8; return t; })();
+function layerUV(geo){            // u runs around the part, v = height/2 mm → 10 stripes per texture repeat = 0.2 mm layers
+  const p=geo.attributes.position, uv=new Float32Array(p.count*2);
+  for (let i=0;i<p.count;i++){ uv[2*i]=(p.getX(i)+p.getZ(i))*0.05; uv[2*i+1]=p.getY(i)*0.5; }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv,2)); return geo;
+}
+const plaMat = color => new THREE.MeshPhysicalMaterial({ color, roughness:0.68, metalness:0, side:THREE.DoubleSide,
+  bumpMap:layerTex, bumpScale:0.6, sheen:0.12, sheenRoughness:0.6, sheenColor:new THREE.Color(0xc9d3dc) });
+const baseMat = plaMat(0x5e6a75);
+const lidMat  = plaMat(0x6f7c88);
+const edgeMat = new THREE.LineBasicMaterial({ color:0x4664aa, transparent:true, opacity:0 });
+edgeMat.userData.noClip = true;
+
+const baseG = part(new THREE.Group(), {
+  name:'Bottom half', spec:'PLA · 1.6 mm floor and walls',
+  note:'A ledge and a rib carry the PCB. The rib also walls the battery pocket (cell up to ≈7.5 mm). Switch slot and Qwiic notch open upwards, so all parts drop in from above.' });
+model.add(baseG);
+const baseCuts = {
+  front:[{u0:XC-2.5,u1:XC+2.5,v0:1.35,v1:3.9}],                 // slide-switch slot
+  left:[{u0:JST.z-2.8,u1:JST.z+2.8,v0:1.3,v1:SPLIT+1}],         // Qwiic notch on the short wall, open at the split
+};
+const baseShell = [
+  add(baseG, plate(FLOOR_Y, -0.6), baseMat),
+  add(baseG, ringBand(0, 1.6, -0.6, SPLIT, baseCuts), baseMat),
+  add(baseG, ringBand(0.95, 1.6, SPLIT, 6.7, { front:[{u0:XC-4.75,u1:XC+4.75,v0:SPLIT-1,v1:9.5+DS}] }), baseMat), // snap lip
+  // PCB ledge on left, front and back only: the right side is the battery pocket (corners 0 and 3 are the right ones)
+  add(baseG, ringBand(1.6, 2.4, -0.6, 0, { right:[{u0:-20,u1:20,v0:-1,v1:1}] }, [0,3]), baseMat),
+  // rib under the board's open edge (x −2.0): supports it and forms the battery pocket's inner wall
+  add(baseG, new THREE.BoxGeometry(1.5, 0.6, 29.5), baseMat, -2.05, -0.3, 0),        // x −2.8 … −1.3, under the board
+  add(baseG, new THREE.BoxGeometry(0.65, 3.0, 29.5), baseMat, -1.625, 1.5, 0),       // x −1.95 … −1.3, pocket wall up to y 3.0
+];
+
+const lidG = part(new THREE.Group(), {
+  name:'Top half (lid)', spec:'PLA · snaps over the base lip',
+  note:'Holds the USB-C opening, light pipe, press posts and foam pad. Lift it at the pry notch on the right.' });
+model.add(lidG);
+const usbCut = {u0:XC-4.75,u1:XC+4.75,v0:SPLIT-1,v1:9.4+DS};
+const lidShell = [
+  add(lidG, ringBand(0, 0.8, SPLIT, CEIL, { front:[usbCut], right:[{u0:-4,u1:4,v0:SPLIT-1,v1:6.3}] }), lidMat),
+  add(lidG, ringBand(0.8, 1.6, 6.85, CEIL, { front:[usbCut] }), lidMat),
+  add(lidG, plate(CEIL, TOP, [{x:LED.x, z:LED.z, r:1.0}]), lidMat),
+  add(lidG, new THREE.CylinderGeometry(0.8,0.8,CEIL-1.65,20), lidMat, -12.4, (CEIL+1.65)/2, -13.2),
+  add(lidG, new THREE.CylinderGeometry(0.6,0.6,CEIL-1.65,20), lidMat, -2.65, (CEIL+1.65)/2, -13.55),
+];
+const encMeshes = [...baseShell, ...lidShell];
+for (const m of encMeshes) layerUV(m.geometry);
+for (const m of encMeshes){
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 30), edgeMat);
+  e.position.copy(m.position); e.userData.noPick = true; m.parent.add(e);
+}
+
+/* foam pad + light pipe live in the lid */
+const foamMat = new THREE.MeshPhysicalMaterial({ color:0x8f9ca5, roughness:1, sheen:0.8, sheenRoughness:0.9, sheenColor:new THREE.Color(0xd7e0e6) });
+const foamG = part(new THREE.Group(), { name:'Foam pad', spec:'EVA foam · ≈20 × 24 × 7.7 mm',
+  note:'Holds the cell lightly so nothing rattles.' });
+lidG.add(foamG);
+rboxB(foamG, 20, 6.15+DS, 24, 0.8, foamMat, 10.0, 3.8, 1.0);   // y 3.8 … CEIL
+
+/* clear acrylic rod. Transmission would add a full extra scene pass every frame for a 1.8 mm part whose
+   refraction is invisible at this size, so: glossy transparent dielectric with PMMA's IOR and a clearcoat */
+const pipeMat = new THREE.MeshPhysicalMaterial({ color:0xf6efe2, metalness:0, roughness:0.05, ior:1.49, specularIntensity:1,
+  clearcoat:1, clearcoatRoughness:0.04, transparent:true, opacity:0.45, depthWrite:false,
+  emissive:new THREE.Color(0xe7a35a), emissiveIntensity:0 });
+pipeMat.userData.noHL = true;
+const pipeG = part(new THREE.Group(), { name:'Light pipe', spec:'Ø 1.8 mm clear PETG or acrylic rod',
+  note:'Carries the charge LED glow 9 mm up to the lid surface.' });
+lidG.add(pipeG);
+add(pipeG, new THREE.CylinderGeometry(0.9,0.9,TOP-2.5,20), pipeMat, LED.x, (TOP+2.5)/2+0.02, LED.z);
+
+/* ================= CARRIER PCB ================= */
+const boardG = part(new THREE.Group(), { name:'Carrier PCB', spec:'19 × 28.5 × 1.6 mm · 2 layers · JLCPCB',
+  note:'Charger, 85 % cut-off, switch, LED and Qwiic socket. The XIAO plugs in on top. The battery sits beside the board in a floor pocket.' });
+model.add(boardG);
+const pcbMat = phys(0x1f5a48, { r:0.42, x:{ clearcoat:0.5, clearcoatRoughness:0.35 } });
+rboxB(boardG, 19, 1.6, 28.5, 0.9, pcbMat, -11.5, 0, 0, 2);   // x −21 … −2.0
+
+/* top surface: soldermask + copper traces under the mask + matte silkscreen (40 px per mm).
+   Colour map (sRGB), bump and roughness maps (scalar, default colour space) share one drawing. */
+{
+  const S=40, W=19*S, H=28.5*S, px=x=>(x+21)*S, pz=z=>(z+14.25)*S;
+  const mk=()=>{ const cv=document.createElement('canvas'); cv.width=W; cv.height=H; return cv; };
+  const cvC=mk(), cvB=mk(), cvR=mk();
+  const layers=[
+    { c:cvC.getContext('2d'), base:'#1d5745', trace:'#2c7b60', via:'#3a8c6f', hole:'#0f2a22', silk:'#ecebe3' },
+    { c:cvB.getContext('2d'), base:'#000',    trace:'#7a7a7a', via:'#909090', hole:'#000',    silk:'#d0d0d0' },
+    { c:cvR.getContext('2d'), base:'rgb(0,90,0)', trace:'rgb(0,80,0)', via:'rgb(0,80,0)', hole:'rgb(0,200,0)', silk:'rgb(0,235,0)' }, // G = roughness
+  ];
+  // top-layer copper and vias from NeckPod_Carrier.kicad_pcb (Freerouting, 20.12.)
+  const POWER=[[[-11.6,1.65],[-11.6,3.41]],[[-13.42,1.37],[-13.42,1.78]],[[-12.65,0.6],[-13.42,1.37]],[[-12.65,0.6],[-11.6,1.65]],[[-12.76,-1.7],[-12.76,0.49]],[[-19.12,11.37],[-16.5,8.75]],[[-16.5,8.75],[-16.5,7.0]],[[-12.76,0.49],[-12.65,0.6]],[[-11.6,3.41],[-10.46,4.55]],[[-14.55,4.54],[-13.61,3.6]],[[-10.93,-13.56],[-3.33,-13.56]],[[-13.97,-10.53],[-10.93,-13.56]],[[-6.9,2.69],[-8.07,3.86]],[[-17.01,5.79],[-14.6,5.79]],[[-20.42,-6.53],[-20.42,7.53]],[[-20.42,7.53],[-19.12,8.83]],[[-17.45,6.23],[-17.01,5.79]],[[-8.07,3.86],[-8.07,6.13]],[[-3.06,-13.3],[-3.06,-11.54]],[[-12.76,8.41],[-13.19,8.41]],[[-14.94,-11.5],[-13.97,-10.53]],[[-15.88,-11.5],[-14.94,-11.5]],[[-8.07,6.13],[-7.2,7.0]],[[-14.6,5.79],[-14.6,4.59]],[[-19.75,-7.2],[-20.42,-6.53]],[[-3.33,-13.56],[-3.06,-13.3]],[[-14.64,-5.6],[-14.64,-1.7]],[[-19.75,-11.5],[-19.75,-7.2]],[[-12.64,8.52],[-12.76,8.41]],[[-19.12,8.83],[-17.45,7.16]],[[-11.84,-8.4],[-14.64,-5.6]],[[-13.61,3.6],[-12.74,3.6]],[[-3.06,-11.54],[-4.2,-10.4]],[[-13.19,8.41],[-14.6,7.0]],[[-17.45,7.16],[-17.45,6.23]],[[-7.2,7.0],[-8.72,8.52]],[[-19.75,-12.8],[-19.75,-11.5]],[[-14.6,7.0],[-14.6,5.79]],[[-8.72,8.52],[-12.64,8.52]],[[-15.88,-11.5],[-19.75,-11.5]],[[-13.97,-10.53],[-11.84,-8.4]],[[-14.6,4.59],[-14.55,4.54]],[[-17.46,-9.6],[-16.56,-10.5]],[[-17.46,0.6],[-16.46,0.6]],[[-16.56,-10.5],[-15.88,-10.5]],[[-19.12,6.29],[-17.46,4.63]],[[-17.46,0.6],[-17.46,-9.6]],[[-17.46,4.63],[-17.46,0.6]],[[-8.45,3.24],[-8.45,2.46]],[[-13.07,9.96],[-13.07,9.16]],[[-9.22,5.32],[-10.87,5.32]],[[-5.37,0.16],[-5.37,-11.23]],[[-9.22,4.02],[-8.45,3.24]],[[-9.22,5.32],[-9.22,4.02]],[[-10.87,5.63],[-10.87,5.32]],[[-6.13,0.91],[-5.37,0.16]],[[-10.87,5.32],[-11.96,5.32]],[[-5.37,-11.23],[-4.2,-12.4]],[[-9.22,6.88],[-9.22,5.32]],[[-11.96,5.32],[-12.74,4.55]],[[-13.75,10.64],[-13.07,9.96]],[[-9.1,7.0],[-9.22,6.88]],[[-6.9,0.91],[-6.13,0.91]],[[-8.45,2.46],[-6.9,0.91]],[[-9.35,0.6],[-9.25,0.6]],[[-9.25,0.6],[-8.55,1.3]],[[-10.75,10.64],[-10.75,9.44]]];
+  const SIGNAL=[[[-15.47,1.18],[-15.22,1.18]],[[-16.45,4.54],[-16.45,2.16]],[[-14.64,0.6],[-15.22,1.18]],[[-16.45,2.16],[-15.47,1.18]],[[-15.22,1.18],[-15.22,1.18]],[[-15.22,1.18],[-14.46,1.94]],[[-13.26,-2.73],[-11.96,-2.73]],[[-10.09,-0.86],[-10.09,-0.64]],[[-10.94,-1.7],[-10.09,-0.86]],[[-13.8,-2.19],[-13.26,-2.73]],[[-11.96,-2.73],[-10.94,-1.7]],[[-13.8,-1.01],[-13.8,-2.19]],[[-16.46,-1.7],[-15.44,-0.67]],[[-14.14,-0.67],[-13.8,-1.01]],[[-15.44,-0.67],[-14.14,-0.67]],[[-5.12,6.29],[-6.9,4.51]],[[-6.14,-0.15],[-6.9,-0.91]],[[-3.88,6.29],[-5.12,6.29]],[[-10.9,-9.99],[-11.81,-10.9]],[[-6.56,-2.26],[-10.9,-6.6]],[[-10.9,-6.6],[-10.9,-9.99]],[[-15.72,-9.65],[-15.88,-9.5]],[[-14.8,-9.65],[-15.72,-9.65]],[[-14.43,-8.04],[-15.42,-8.04]],[[-15.42,-8.04],[-15.88,-8.5]],[[-9.84,3.27],[-10.46,2.65]],[[-12.76,7.0],[-11.99,7.77]],[[-11.17,7.0],[-10.94,7.0]],[[-12.72,5.44],[-11.17,7.0]],[[-12.94,5.44],[-12.72,5.44]],[[-15.5,3.7],[-15.5,2.66]],[[-9.99,-10.9],[-9.96,-10.88]],[[-9.96,-10.88],[-9.96,-8.4]]];
+  const VIAS=[[-14.46,1.94],[-10.09,-0.64],[-6.14,-0.15],[-6.56,-2.26],[-14.8,-9.65],[-14.43,-8.04],[-11.99,7.77],[-9.84,3.27],[-15.5,3.7],[-12.94,5.44],[-13.42,1.78],[-10.87,5.63],[-13.07,9.16],[-8.55,1.3],[-10.75,9.44]];
+  for (const L of layers){
+    const c=L.c; c.fillStyle=L.base; c.fillRect(0,0,W,H);
+    c.lineCap='round'; c.lineJoin='round'; c.strokeStyle=L.trace;
+    for (const [list,w] of [[POWER,0.5],[SIGNAL,0.25]]) for (const pl of list){
+      c.lineWidth=w*S; c.beginPath(); pl.forEach(([x,z],i)=> i?c.lineTo(px(x),pz(z)):c.moveTo(px(x),pz(z))); c.stroke(); }
+    for (const [x,z] of VIAS){ c.fillStyle=L.via; c.beginPath(); c.arc(px(x),pz(z),0.3*S,0,Math.PI*2); c.fill();
+      c.fillStyle=L.hole; c.beginPath(); c.arc(px(x),pz(z),0.13*S,0,Math.PI*2); c.fill(); }
+    // silkscreen
+    c.strokeStyle=c.fillStyle=L.silk; c.lineWidth=0.15*S; c.lineCap='butt';
+    c.textAlign='center'; c.textBaseline='middle';
+    c.font=`500 ${0.9*S}px "IBM Plex Sans",sans-serif`;
+    c.fillText('CHG', px(LED.x), pz(-7.2));
+    c.fillText('+', px(-6.0), pz(-12.4)); c.fillText('−', px(-6.0), pz(-10.4));
+    c.save(); c.globalAlpha=0.55; c.lineWidth=0.1*S;               // antenna keep-out hatch
+    c.beginPath(); c.rect(px(-20.4),pz(-6.75),17.8*S,3.6*S); c.clip();
+    for (let x=-24;x<0;x+=1.2){ c.moveTo(px(x),pz(-3.15)); c.lineTo(px(x+3.6),pz(-6.75)); } c.stroke(); c.restore();
+  }
+  const tex=(cv,srgb)=>{ const t=new THREE.CanvasTexture(cv); if (srgb) t.colorSpace=THREE.SRGBColorSpace;
+    t.anisotropy=renderer.capabilities.getMaxAnisotropy(); t.repeat.set(1/19,1/28.5); t.offset.set(0.5,0.5); return t; };
+  // ShapeGeometry UVs are shape coordinates in mm; repeat/offset map them onto the 42 × 28.5 mm canvas
+  const topMat=new THREE.MeshPhysicalMaterial({ color:0xffffff, map:tex(cvC,true), bumpMap:tex(cvB,false), bumpScale:1.2,
+    roughness:1, roughnessMap:tex(cvR,false), metalness:0, clearcoat:0.35, clearcoatRoughness:0.3 });
+  const decal=new THREE.Mesh(new THREE.ShapeGeometry(roundedRect(9.5-0.05,14.25-0.05,0.85),12), topMat);
+  decal.position.x=-11.5;
+  decal.rotation.x=-Math.PI/2; decal.position.y=1.602; decal.receiveShadow=true; decal.userData.noPick=true; boardG.add(decal);
+}
+
+/* SMD helpers */
+const metalMat = () => std(0xc9ccd0, { r:0.3, m:0.9 });
+function chip0805(p, x, z, kind='R', rot=0){
+  const g=new THREE.Group(); g.position.set(x,1.6,z); g.rotation.y=rot; p.add(g);
+  const body = kind==='C' ? std(0x9b8566,{r:0.55}) : std(0x22262a,{r:0.5});
+  const h = kind==='C' ? 1.25 : 0.5;   // CL21A475KAQNNNE 1.25 mm, CRCW0805 0.5 mm
+  boxB(g, 1.25, h, 1.25, body, 0, 0, 0);
+  const mm = metalMat(); boxB(g, 0.38, h+0.02, 1.27, mm, -0.82, 0, 0); boxB(g, 0.38, h+0.02, 1.27, mm, 0.82, 0, 0);
+  return g;
+}
+function sot23(p, x, z, leads=5, rot=0){
+  const g=new THREE.Group(); g.position.set(x,1.6,z); g.rotation.y=rot; p.add(g);
+  const w = leads===5 ? 1.6 : 1.3, span = leads===5 ? 2.8 : 2.4, h = leads===5 ? 1.2 : 1.0;   // datasheet body, over-leads, typ. height
+  boxB(g, 2.9, h, w, std(0x1c1f22,{r:0.55}), 0, 0.05, 0);
+  const mm=metalMat(), top = leads===5 ? [-0.95,0,0.95] : [-0.95,0.95], bot = leads===5 ? [-0.95,0.95] : [0];
+  const L=(span-w)/2+0.15, zc=w/2-0.15+L/2;
+  for (const lx of top) boxB(g, 0.4, 0.15, L, mm, lx, 0, zc);
+  for (const lx of bot) boxB(g, 0.4, 0.15, L, mm, lx, 0, -zc);
+  return g;
+}
+
+/* charger cluster under the XIAO */
+const chgG = part(new THREE.Group(), { name:'Charger and 85 % cut-off', spec:'MCP73831-2 · 67 mA · under the XIAO',
+  note:'U1, R1–R6, C1/C2, D2 and Q1. Firmware stops charging at ≈4.0 V. Tallest part 1.45 mm (U1), so all fit under the XIAO.' });
+boardG.add(chgG);
+/* every component is its own pick target, so the card names it */
+const P = (g, name, spec, note) => part(g, { name, spec, note });
+const VDIV='With R4: half of VBAT on A2, measured before SW1. Draws ≈4.5 µA.';
+const USENSE='With R6: half of VBUS on a GPIO, so the firmware detects USB.';
+P(sot23(chgG, -11.6, 3.6, 5, -Math.PI/2), 'U1 · charger', 'MCP73831-2 · SOT-23-5',
+  'Charges at 67 mA to 4.20 V. Firmware stops it at ≈4.0 V through Q1.');
+P(sot23(chgG, -15.5, 3.6, 3), 'Q1 · 85 % cut-off', 'DMN3042L-7 · SOT-23',
+  'Between R1 and GND. A GPIO drives the gate. Gate low: PROG floats and U1 stops.');
+P(chip0805(chgG, -15.55, 7.0, 'C'), 'C1 · charger input', '4.7 µF · 0805', 'Decouples VBUS at the U1 input.');
+P(chip0805(chgG, -8.15, 7.0, 'C'), 'C2 · battery side', '4.7 µF · 0805', 'Keeps the U1 output stable at the battery.');
+P(chip0805(chgG, -11.85, 7.0), 'R1 · PROG', '15 kΩ · 0805', 'Sets the charge current: 1000 V / 15 kΩ = 67 mA (≈0.5 C).');
+P(chip0805(chgG, -15.55, 0.6), 'R2 · gate pull-up', '100 kΩ · 0805', 'Holds Q1 on, so charging works before the firmware starts.');
+P(chip0805(chgG, -6.9, 0.0, 'R', Math.PI/2), 'R3 · VBAT divider', '470 kΩ · 0805', VDIV);
+P(chip0805(chgG, -6.9, 3.6, 'R', Math.PI/2), 'R4 · VBAT divider', '470 kΩ · 0805', VDIV.replace('R4','R3'));
+P(chip0805(chgG, -11.85, -1.7), 'R5 · USB sense', '1 MΩ · 0805', USENSE);
+P(chip0805(chgG, -15.55, -1.7), 'R6 · USB sense', '1 MΩ · 0805', USENSE.replace('R6','R5'));
+{ const d=P(new THREE.Group(), 'D2 · Schottky', '1N5819HW · SOD-123',
+    'Feeds the battery into the XIAO 5V pin. Blocks when USB is in. Drops ≈0.3 V.');
+  d.position.set(-11.0,1.6,0.6); chgG.add(d);        // D2 SOD-123
+  boxB(d, 2.7, 1.05, 1.6, std(0x1c1f22,{r:0.5}), 0, 0, 0);
+  boxB(d, 0.35, 1.06, 1.62, std(0x8b939a,{r:0.5}), -1.0, 0, 0);
+  const mm=metalMat(); boxB(d, 0.6, 0.15, 0.6, mm, -1.6, 0, 0); boxB(d, 0.6, 0.15, 0.6, mm, 1.6, 0, 0); }
+
+/* socket strips */
+const sockG = part(new THREE.Group(), { name:'J1, J2 · socket strips', spec:'2 × Samtec SLW-107-01-T-S · 1 × 7, 2.54 mm · 4.57 mm high',
+  note:'Low-profile sockets. Remove the header spacer and cut the XIAO pins to ≈2.9 mm. The XIAO pulls straight up for return.' });
+boardG.add(sockG);
+{ const sm=std(0x15181b,{r:0.6}), gm=std(0xc9a45c,{r:0.3,m:1});
+  for (const sx of [XC-7.62, XC+7.62]){
+    rboxB(sockG, 2.54, SOCK, 17.78, 0.25, sm, sx, 1.6, XZ, 2);
+    for (let i=0;i<7;i++) add(sockG, new THREE.CylinderGeometry(0.45,0.45,0.05,14), gm, sx, 1.62+SOCK, XZ+(i-3)*2.54);
+  } }
+
+/* slide switch (side actuated) */
+const swG = part(new THREE.Group(), { name:'SW1 · slide switch', spec:'C&K PCM12SMTR · 6.7 × 2.6 × 1.4 mm · side actuated',
+  note:'Under the USB-C socket, on the same wall. Cuts battery → XIAO. Charging works when OFF.' });
+boardG.add(swG);
+{ const z0 = 12.37;   // body 0.58 mm inside the edge: the front mounting pads need 0.3 mm copper-to-edge clearance
+  boxB(swG, 6.7, 1.4, 2.6, std(0xb9bec4,{r:0.35,m:0.85}), XC, 1.6, z0);
+  boxB(swG, 1.3, 1.0, 1.55, std(0x1b1e21,{r:0.6}), XC-0.75, 1.8, 13.67+0.775); }   // actuator 1.3 wide, ends 0.97 mm past the edge
+
+/* charge LED + resistor */
+const ledMat = phys(0xf0c98a, { r:0.2, x:{ emissive:new THREE.Color(0xe7a35a), emissiveIntensity:0, transparent:true, opacity:0.92 } });
+ledMat.userData.noHL = true;
+const ledG = part(new THREE.Group(), { name:'D1 · charge LED', spec:'Kingbright APT2012SECK · 0805 orange · on a XIAO GPIO',
+  note:'Steady while charging. Blinks at ≈85 %. Dark on battery.' });
+boardG.add(ledG);
+boxB(ledG, 2.0, 0.75, 1.25, ledMat, LED.x, 1.6, LED.z);
+P(chip0805(ledG, LED.x, -10.9), 'R7 · LED resistor', '1 kΩ · 0805',
+  '≈1.2 mA from a 3.3 V GPIO.');
+const ledLight = new THREE.PointLight(0xffb066, 0, 30, 2); ledLight.position.set(LED.x, 3.4, LED.z); boardG.add(ledLight);
+
+/* JST-SH socket */
+const jstG = part(new THREE.Group(), { name:'J4 · JST-SH 4-pin socket', spec:'SM04B-SRSS-TB · 1.0 mm · Qwiic pin order',
+  note:'GND · 3V3 · SDA · SCL.' });
+boardG.add(jstG);
+{ const bm=std(0xe8e0cf,{r:0.55}), mm=metalMat();
+  const j=new THREE.Group(); j.position.set(JST.gx, 0, JST.z); j.rotation.y=Math.PI/2; jstG.add(j);
+  // local frame: opening at −z, pins at +z (KiCad footprint SM04B-SRSS-TB)
+  boxB(j, 6.0, 2.9, 4.25, bm, 0, 1.6, 0);
+  const hole=new THREE.Mesh(new THREE.PlaneGeometry(4.4,1.7), std(0x1a1a1a,{r:1}));
+  hole.position.set(0, 3.05, -2.135); hole.rotation.y=Math.PI; j.add(hole);
+  boxB(j, 1.2, 0.2, 1.8, mm, -2.8, 1.6, -1.425); boxB(j, 1.2, 0.2, 1.8, mm, 2.8, 1.6, -1.425);
+  for (let i=0;i<4;i++) boxB(j, 0.6, 0.15, 1.55, mm, -1.5+i, 1.6, 2.45); }
+
+/* no I2C pull-ups here: the Adafruit 4503 mask breakout has 10 kΩ on SCL and SDA */
+
+/* battery pads */
+const padG = part(new THREE.Group(), { name:'J3 · battery pads', spec:'2.0 mm pitch · square pad = BAT+',
+  note:'The battery connects here instead of the XIAO BAT pads.' });
+boardG.add(padG);
+{ const hm=std(0xd4d6d8,{r:0.35,m:0.9});
+  boxB(padG, 1.6, 0.06, 1.6, hm, -4.2, 1.6, -12.4);
+  add(padG, new THREE.CylinderGeometry(0.8,0.8,0.06,20), hm, -4.2, 1.63, -10.4);
+  add(padG, new THREE.SphereGeometry(0.75,16,10,0,Math.PI*2,0,Math.PI/2), hm, -4.2, 1.62, -12.4);
+  add(padG, new THREE.SphereGeometry(0.75,16,10,0,Math.PI*2,0,Math.PI/2), hm, -4.2, 1.62, -10.4); }
+
+/* ================= XIAO ================= */
+const xiaoG = part(new THREE.Group(), { name:'Seeed XIAO MG24 Sense', spec:'21 × 17.8 mm · on loan',
+  note:'Plugs into the sockets. Its IMU is the trunk reference. The lid hides its red charge LED.' });
+xiaoG.position.set(XC, XY0, XZ); model.add(xiaoG);
+const xLedMat = std(0x5a1c1c, { r:0.4, x:{ emissive:new THREE.Color(0xff3b30), emissiveIntensity:0 } });
+xLedMat.userData.noHL = true;
+{ const g=xiaoG;
+  rboxB(g, 17.8, 1.2, 21, 0.5, phys(0x1c2638,{r:0.4,x:{clearcoat:0.4}}), 0, 0, 0, 2);
+  rboxB(g, 10, 1.5, 7, 0.25, std(0xb8bdc3,{r:0.32,m:0.9}), -0.5, 1.2, -0.5, 2);          // shield
+  boxB(g, 1.6, 1.0, 3.2, std(0xe7e0cf,{r:0.5}), 5.6, 1.2, -8.8);                           // ceramic antenna
+  boxB(g, 2.5, 0.9, 3.0, std(0x1c1f22,{r:0.5}), -4.0, 1.2, -5.6);                          // IMU
+  boxB(g, 3.5, 1.0, 2.6, std(0xb8bdc3,{r:0.35,m:0.8}), 4.0, 1.2, -5.6);                    // microphone
+  boxB(g, 2.0, 0.8, 1.6, std(0xe9e6df,{r:0.6}), -6.4, 1.2, 8.0);                           // buttons
+  boxB(g, 2.0, 0.8, 1.6, std(0xe9e6df,{r:0.6}), 6.4, 1.2, 8.0);
+  boxB(g, 1.0, 0.35, 0.5, xLedMat, 6.4, 1.2, 5.6);                                          // charge LED (red)
+  boxB(g, 1.0, 0.35, 0.5, std(0x6a5420,{r:0.4}), -6.4, 1.2, 5.6);                           // user LED
+  for (const [px,pz] of [[-6.8,1],[-6.8,-1.6],[6.8,1],[6.8,-1.6],[-6.6,3.6],[6.6,3.4]])
+    boxB(g, 1.0, 0.35, 0.5, std(0x2a2d31,{r:0.5}), px, 1.2, pz);
+  // USB-C receptacle (front flush at board edge + 0.4)
+  rboxB(g, 8.94, 3.2, 7.35, 1.2, std(0xc3c7cc,{r:0.28,m:0.95}), 0, 1.2, 10.9-3.675, 3);
+  const mouth=new THREE.Mesh(new THREE.ShapeGeometry(roundedRect(4.05,1.2,1.0),12), std(0x101214,{r:0.9}));
+  mouth.position.set(0, 2.8, 10.91); g.add(mouth);
+  boxB(g, 6.6, 0.6, 0.05, std(0x2b2e33,{r:0.6}), 0, 2.5, 10.93);
+  // castellations, header pins, solder fillets
+  const gold=std(0xc9a45c,{r:0.3,m:1}), solder=std(0xd0d3d6,{r:0.25,m:0.9});
+  for (let i=0;i<7;i++) for (const s of [-1,1]){
+    const z=(i-3)*2.54;
+    add(g, new THREE.CylinderGeometry(0.45,0.45,1.22,12,1,false,0,Math.PI), gold, s*8.9, 0.6, z).rotation.y = s>0 ? Math.PI/2 : -Math.PI/2;
+    boxB(g, 0.64, 0.7, 0.64, gold, s*7.62, 1.2, z);
+    add(g, new THREE.ConeGeometry(0.8,0.6,16), solder, s*7.62, 1.5, z);
+  } }
+
+/* ================= BATTERY ================= */
+const batG = part(new THREE.Group(), { name:'LiPo battery', spec:'Jauch LP402025JU · 3.7 V · 140 mAh · 27 × 20.5 × 4.2 mm',
+  note:'In a floor pocket beside the board, held by the foam pad. Fits up to ≈7.5 mm (4.6 mm after cycling). Shorten the wires and solder them to J3.' });
+model.add(batG);
+// pouch: aluminium foil under a thin polymer coat → metal base + clearcoat, slightly brushed (anisotropy)
+rboxB(batG, 20.5, 4.2, 25, 1.1, phys(0xbcc2c8,{r:0.38,m:0.85,x:{clearcoat:0.6,clearcoatRoughness:0.25,anisotropy:0.4}}), 9.25, -0.6, 1.0, 3);   // x −1.0 … 19.5
+// Kapton over the protection circuit: glossy amber film
+rboxB(batG, 20.5, 4.2, 2.2, 0.6, phys(0xb87a24,{r:0.22,x:{clearcoat:1,clearcoatRoughness:0.08,specularIntensity:0.8}}), 9.25, -0.6, -12.4, 2);
+{ const cv=document.createElement('canvas'); cv.width=880; cv.height=1000; const c=cv.getContext('2d');
+  c.fillStyle='rgba(28,38,56,.78)'; c.textAlign='center';
+  c.font='600 70px "IBM Plex Sans",sans-serif'; c.fillText('LiPo 3.7 V', 440, 430);
+  c.font='500 56px "IBM Plex Mono",monospace'; c.fillText('140 mAh', 440, 520);
+  c.font='400 40px "IBM Plex Mono",monospace'; c.fillText('LP402025JU', 440, 600);
+  const t=new THREE.CanvasTexture(cv); t.colorSpace=THREE.SRGBColorSpace;
+  const lab=new THREE.Mesh(new THREE.PlaneGeometry(17,20.5), new THREE.MeshStandardMaterial({ map:t, transparent:true, depthWrite:false, roughness:0.6 }));
+  lab.rotation.x=-Math.PI/2; lab.position.set(9.25, 3.615, 1.0); lab.userData.noPick=true; batG.add(lab); }
+/* PVC insulation: one shared material per colour (fewer material switches per frame) */
+const pvcCache = new Map();
+const pvc = color => { if (!pvcCache.has(color)) pvcCache.set(color, phys(color,{r:0.42,x:{clearcoat:0.5,clearcoatRoughness:0.3}})); return pvcCache.get(color); };
+function wire(p, pts, color, r=0.35){
+  const curve=new THREE.CatmullRomCurve3(pts.map(v=>new THREE.Vector3(...v)));
+  return add(p, new THREE.TubeGeometry(curve, 60, r, 10, false), phys(color,{r:0.42,x:{clearcoat:0.5,clearcoatRoughness:0.3}})); // own material: hover tint stays on the battery
+}
+// out of the protection-circuit end face (z −13.5, Jauch drawing), up over the pocket wall (top y 3.0, x −1.95 … −1.3),
+// round the lid post (x −2.65, z −13.55, r 0.6) to J3 on the board
+wire(batG, [[-0.5,1.8,-13.5],[-0.8,2.6,-14.0],[-1.3,4.3,-13.9],[-1.7,4.5,-12.4],[-2.9,4.0,-11.9],[-3.7,2.8,-12.1],[-4.2,1.95,-12.4]], 0xc0392b);
+wire(batG, [[-0.5,1.0,-13.5],[-0.9,1.7,-14.25],[-1.35,3.5,-14.2],[-1.6,3.8,-12.9],[-2.4,3.7,-11.6],[-3.3,3.1,-10.8],[-4.2,1.95,-10.4]], 0x1d2023);
+
+/* ================= QWIIC PLUG + CABLE ================= */
+const qG = part(new THREE.Group(), { name:'Mask cable', spec:'JST-SH 4-wire (Qwiic) · ≈200 mm',
+  note:'Black GND · red 3V3 · blue SDA · yellow SCL. Leaves at the top, so blanket weight does not kink it. Runs behind the ear to the mask IMU.' });
+model.add(qG);
+boxB(qG, 4.0, 2.4, 4.6, std(0xeee8dc,{r:0.5}), -21.45, 1.8, JST.z);
+{ const center=[[-23.45,3.0,JST.z],[-28.45,3.0,JST.z],[-38,1.6,JST.z],[-51,-1.3,JST.z+1.5],[-79,-1.3,JST.z+8],[-119,-1.3,JST.z+24],[-157,-1.3,JST.z+46]]
+    .map(v=>new THREE.Vector3(...v));
+  const curve=new THREE.CatmullRomCurve3(center,false,'centripetal'), L=curve.getLength(), N=320, up=new THREE.Vector3(0,1,0), rt=0.56;
+  [0x1d2023,0xc0392b,0x2f6fb5,0xd9b23c].forEach((col,k)=>{
+    const pts=[];
+    for (let i=0;i<=N;i++){
+      const s=i/N, p=curve.getPointAt(s), T=curve.getTangentAt(s);
+      const n=new THREE.Vector3().crossVectors(T,up).normalize(), b=new THREE.Vector3().crossVectors(n,T).normalize();
+      const phi=(s*L/9)*Math.PI*2 + k*Math.PI/2;
+      const tw=n.clone().multiplyScalar(Math.cos(phi)*rt).addScaledVector(b,Math.sin(phi)*rt);
+      const flat=n.clone().multiplyScalar((k-1.5)*1.0);
+      pts.push(p.clone().add(flat.lerp(tw, THREE.MathUtils.smoothstep(s*L,1,8))));
+    }
+    add(qG, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), N, 0.38, 8, false), pvc(col));
+  }); }
+
+/* ================= USB-C PLUG (charging) ================= */
+const usbG = part(new THREE.Group(), { name:'USB-C cable', spec:'5 V from any USB charger',
+  note:'With USB in, the XIAO runs from USB even when the switch is OFF.' });
+model.add(usbG);
+{ rboxB(usbG, 8.3, 2.5, 6.5, 1.1, std(0xc3c7cc,{r:0.28,m:0.95}), XC, USB.y-1.25, 13.45, 3);
+  rboxB(usbG, 11.5, 6.2, 14, 2.6, std(0x2c3036,{r:0.55}), XC, USB.y-3.1, 23.9, 3);
+  const curve=new THREE.CatmullRomCurve3([[XC,USB.y,30.5],[XC,USB.y,36],[XC-5,1.5,45],[XC-18,-0.6,50],[XC-50,-0.6,52],[XC-110,-0.6,46]].map(v=>new THREE.Vector3(...v)), false, 'centripetal');
+  add(usbG, new THREE.TubeGeometry(curve, 120, 1.6, 14, false), std(0x2c3036,{r:0.6})); }
+usbG.visible=false;
+
+/* ---------- clipping + highlight bookkeeping ---------- */
+const pickables = [];
+model.traverse(o=>{
+  if (!o.material) return;
+  const mats = Array.isArray(o.material) ? o.material : [o.material];
+  for (const m of mats){
+    if (!m.userData.noClip){ m.clippingPlanes=[clipPlane]; m.clipShadows=true; }
+    if (m.emissive && !m.userData.baseE){ m.userData.baseE=m.emissive.clone(); m.userData.baseEI=m.emissiveIntensity; }
+  }
+  if (o.isMesh && !o.userData.noPick) pickables.push(o);
+});
+const sectionFrame = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(
+  [[-27,-2.2],[27,-2.2],[27,13+DS],[-27,13+DS]].map(([x,y])=>new THREE.Vector3(x,y,0))),
+  new THREE.LineBasicMaterial({ color:0x00876c, transparent:true, opacity:0.8 }));
+sectionFrame.visible=false; scene.add(sectionFrame);
+/* while a section is active, render back faces so cut parts read as solid, not hollow */
+const clipMats=new Set();
+model.traverse(o=>{ if (o.isMesh && !o.userData.noPick) for (const m of [].concat(o.material)) if (m.side===THREE.FrontSide) clipMats.add(m); });
+let cutSides=false;
+function setCutSides(on){
+  if (on===cutSides) return; cutSides=on;
+  for (const m of clipMats){ m.side = on ? THREE.DoubleSide : THREE.FrontSide; m.needsUpdate=true; }
+}
+
+/* ---------- leader labels ---------- */
+const labels=[];
+const lineMat = new THREE.LineBasicMaterial({ transparent:true, opacity:0.7, depthTest:false });
+const dotMat = new THREE.MeshBasicMaterial({ depthTest:false, transparent:true });
+const dotGeo = new THREE.SphereGeometry(0.42, 12, 8);
+/* one tag, one leader per anchor (pairs such as R3/R4 share a tag) */
+function mkLabel(parent, anchors, at, html, cls, cat, modes, normal=null){
+  const b=new THREE.Vector3(...at), pts=[], items=[];
+  for (const an of anchors){
+    const a=new THREE.Vector3(...an); pts.push(a, b);
+    const dot=new THREE.Mesh(dotGeo, dotMat); dot.position.copy(a); dot.renderOrder=21; dot.userData.noPick=true; items.push(dot);
+  }
+  const line=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), lineMat); line.renderOrder=20; line.userData.noPick=true;
+  const el=document.createElement('div'); el.className=cls; el.innerHTML=html;
+  const obj=new CSS2DObject(el); obj.position.copy(b);
+  items.push(line, obj); parent.add(...items);
+  labels.push({ items, cat, modes:new Set(modes), anchor:new THREE.Vector3(...anchors[0]), normal: normal && new THREE.Vector3(...normal), parent });
+}
+function addLabel(parent, anchor, offset, title, sub, cat, modes, normal=null){
+  mkLabel(parent, [anchor], anchor.map((v,i)=>v+offset[i]), `${title}${sub?`<span>${sub}</span>`:''}`, 'tag', cat, modes, normal);
+}
+/* PCB reference: designator, value, role. Board view only: the tags sit on a ring around the board, laid out for that camera */
+function refLabel(anchors, at, ref, value, role, cat){
+  mkLabel(boardG, anchors, at, `<b>${ref}</b>${value}<small>${role}</small>`, 'tag ref', cat, PCBV);
+}
+/* hide a label when its group is off, when the view does not use it, or when its feature faces away */
+const _w=new THREE.Vector3();
+function updateLabelFacing(){
+  for (const l of labels){
+    const on = S.cats.has(l.cat) && l.modes.has(S.view);
+    let facing = true;
+    if (on && l.normal){ l.parent.localToWorld(_w.copy(l.anchor)); facing = _w.sub(camera.position).negate().dot(l.normal) > 0; }
+    for (const it of l.items) it.visible = on && facing;
+  }
+}
+const SHELL=['closed'], INSIDE=['open','xray','exploded','bare'], PCBV=['board'];
+const CATS=[
+  { id:'shell', name:'Enclosure features',            where:'Closed view',                          best:'closed'   },
+  { id:'mod',   name:'Modules',                       where:'Open, X-ray, Exploded, No enclosure',  best:'exploded' },
+  { id:'conn',  name:'PCB · connectors and switch',   where:'Board view', best:'board' },
+  { id:'chg',   name:'PCB · charger and charge LED',  where:'Board view', best:'board' },
+  { id:'sense', name:'PCB · battery and USB sensing', where:'Board view', best:'board' },
+];
+const DEFAULT_CATS=CATS.map(c=>c.id);   // each view shows only its own groups
+
+addLabel(lidG,  [XC,9.4+DS,16.4],      [-12,13,10], 'USB-C opening', '9.5 × 3.8', 'shell', SHELL, [0,0,1]);
+addLabel(baseG, [XC,1.35,16.4],     [8,-3,16],  'Switch slot', '5 × 2.5', 'shell', SHELL, [0,0,1]);
+addLabel(baseG, [-23.2,4.5,JST.z],  [-10,11,-8], 'Qwiic notch', '5.6 wide · short wall', 'shell', SHELL, [-1,0,0]);
+addLabel(lidG,  [LED.x,TOP,LED.z], [-6,11,-2], 'LED light pipe', 'Ø 2', 'shell', SHELL, [0,1,0]);
+addLabel(lidG,  [23.15,5.9,0],      [12,5,6],   'Pry notch', 'snap lip', 'shell', SHELL, [1,0,0]);
+addLabel(lidG,  [6,5.5,-16.4],      [8,-6,-10], 'Split line', '5.5 mm above floor', 'shell', SHELL, [0,0,-1]);
+addLabel(xiaoG, [-0.5,2.7,-0.5],    [-6,13,-2], 'XIAO MG24 Sense', 'removable', 'mod', INSIDE);
+addLabel(batG,  [12.6,3.6,5],       [9,12,6],   'LiPo 140 mAh', 'on the floor', 'mod', INSIDE);
+addLabel(boardG,[-2.5,1.6,13.6],    [6,-3,12],  'Carrier PCB', '19 × 28.5', 'mod', INSIDE);
+addLabel(chgG,  [XC-3.7,2.7,6.5],   [-12,-7,14], 'Charger + cut-off', 'under XIAO', 'mod', INSIDE);
+addLabel(sockG, [XC-7.62,3.1,12.6], [-15,5,8],  'Socket strips', 'SLW · 4.57 mm', 'mod', INSIDE);
+addLabel(swG,   [XC-0.75,2.3,14.6],  [3,-4.5,14],'Slide switch', 'PCM12', 'mod', INSIDE, [0,0,1]);
+addLabel(jstG,  [-18.9,4.5,JST.z],  [-8,10,-9], 'JST-SH', 'Qwiic', 'mod', INSIDE);
+addLabel(ledG,  [LED.x,2.4,LED.z],  [-13,7,2],  'Charge LED', '', 'mod', INSIDE);
+
+/* ring around the board: far row (x −24.75), battery-side row (x 1.75), back column (z −17.5) */
+const RT=-24.75, RB=1.75, RY=3;
+refLabel([[-19.12,1.6+SOCK,10.5]],           [RT,RY,17.5],   'J1/J2', 'SLW-107-01', 'XIAO sockets, 4.57 mm', 'conn');
+refLabel([[JST.gx,4.5,JST.z]],               [RT,RY,-17.5],  'J4', 'JST-SH 4-pin', 'Qwiic', 'conn');
+refLabel([[-4.2,1.7,-12.4],[-4.2,1.7,-10.4]],[-5.98,RY,-17.5], 'J3', 'battery pads', 'square pad = BAT+', 'conn');
+refLabel([[XC-0.75,3.0,13.4]],                   [-5.98,RY,21],  'SW1', 'PCM12', 'battery on / off', 'conn');
+refLabel([[-15.55,2.85,7.0]],                 [RT,RY,10.5],   'C1', '4.7 µF', 'charger input', 'chg');
+refLabel([[-15.5,2.65,3.6]],                 [RT,RY,3.5],    'Q1', 'DMN3042L', '85 % cut-off on PROG', 'chg');
+refLabel([[-15.55,2.1,0.6]],                  [RT,RY,-3.5],   'R2', '100 kΩ', 'Q1 gate pull-up', 'chg');
+refLabel([[LED.x,2.4,LED.z]],                [RT,RY,-10.5],  'D1', 'APT2012SECK', 'charge LED, orange', 'chg');
+refLabel([[LED.x,2.1,-10.9]],                [-15.9,RY,-17.5], 'R7', '1 kΩ', 'LED resistor', 'chg');
+refLabel([[-11.85,2.1,7.0]],                     [RB,RY,15],     'R1', '15 kΩ', 'PROG · 67 mA', 'chg');
+refLabel([[-8.15,2.85,7.0]],                  [RB,RY,8.5],    'C2', '4.7 µF', 'battery side', 'chg');
+refLabel([[-11.6,2.75,3.6]],                    [RB,RY,2],      'U1', 'MCP73831', 'Li-ion charger', 'chg');
+refLabel([[-11.0,2.65,0.6]],                    [RB,RY,-11],    'D2', '1N5819HW', 'battery → 5V pin', 'chg');
+refLabel([[-6.9,2.1,0.0],[-6.9,2.1,3.6]],    [RB,RY,-4.5],   'R3/R4', '470 kΩ', 'VBAT ÷ 2 → A2', 'sense');
+refLabel([[-11.85,2.1,-1.7],[-15.55,2.1,-1.7]],   [RB,RY,-17.5],  'R5/R6', '1 MΩ', 'USB sense ÷ 2', 'sense');
+
+/* ---------- height stack panel ---------- */
+{ const rows=[['Lid top',1.6,'#6f7c88'],['Clearance',1.0,'transparent'],['USB-C on XIAO',3.2,'#c3c7cc'],['XIAO PCB',1.2,'#1c2638'],
+    ['Socket strip',4.57,'#15181b'],['Carrier PCB',1.6,'#1f5a48'],['Ledge gap',0.6,'transparent'],['Floor',1.6,'#5e6a75']];
+  const PX=11.5, bar=document.getElementById('bar'), list=document.getElementById('stackList');
+  for (const [n,h,c] of rows){
+    const i=document.createElement('i'); i.style.height=`${h*PX}px`; i.style.background=c==='transparent'?'repeating-linear-gradient(135deg,var(--line) 0 2px,transparent 2px 5px)':c; bar.appendChild(i);
+    const li=document.createElement('li'); li.style.height=`${h*PX}px`; li.innerHTML=`<span>${n}</span><b>${h.toFixed(1)}</b>`;
+    if (h<1.1) li.style.fontSize='.64rem';
+    list.appendChild(li);
+  } }
+
+/* ---------- state ---------- */
+const VIEWS = {
+  closed:  { lid:0,  xiao:0,  plug:0,   enc:1    },
+  open:    { lid:22, xiao:0,  plug:0,   enc:1    },
+  xray:    { lid:0,  xiao:0,  plug:0,   enc:0.13 },
+  exploded:{ lid:30, xiao:12, plug:-11, enc:1    },
+  bare:    { lid:0,  xiao:0,  plug:0,   enc:0    },
+  board:   { lid:0,  xiao:0,  plug:0,   enc:0    },   // XIAO hidden, camera over the board
+};
+const S = { view:'closed', power:'battery', cats:new Set(DEFAULT_CATS), lid:30, xiao:0, plug:0, enc:1, usb:0, led:0, xled:0, pinned:null, hovered:null };
+const STATUS = {
+  battery:  '<span class="led-dot"></span><b>On battery.</b> Switch ON. All LEDs are dark, so the room stays dark.',
+  charging: '<span class="led-dot on"></span><b>Charging at 67 mA.</b> LED on steady.',
+  charged:  '<span class="led-dot on"></span><b>Stopped at ≈4.0 V (≈85 %).</b> Q1 disables the charger and the LED blinks.',
+};
+const statusEl=document.getElementById('status');
+let shadowDirty = true;              // key-light shadow map re-renders only when this is set or parts move
+function setView(v){
+  S.view=v; shadowDirty=true;
+  document.querySelectorAll('#view button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.v===v)));
+  if (v==='board') goCam('board');
+  refreshLabels();
+}
+function setPower(p){
+  S.power=p; statusEl.innerHTML=STATUS[p]; shadowDirty=true;
+  document.querySelectorAll('#power button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.p===p)));
+}
+
+document.getElementById('view').addEventListener('click', e=>{ const b=e.target.closest('button'); if (b) setView(b.dataset.v); });
+document.getElementById('power').addEventListener('click', e=>{ const b=e.target.closest('button'); if (b) setPower(b.dataset.p); });
+/* label filter menu */
+const labelsBtn=document.getElementById('labelsBtn'), lblMenu=document.getElementById('lblMenu');
+const lblList=document.getElementById('lblList'), lblCnt=document.getElementById('lblCnt');
+for (const c of CATS){
+  const li=document.createElement('li'); li.dataset.cat=c.id;
+  li.innerHTML=`<label><input type="checkbox" data-cat="${c.id}"><span>${c.name}<small>${c.where}</small></span></label>`
+    + `<button type="button" class="only" data-only="${c.id}" aria-label="Show only ${c.name}">Only</button>`;
+  lblList.appendChild(li);
+}
+const viewShows = cat => labels.some(l=>l.cat===cat && l.modes.has(S.view));
+function refreshLabels(){
+  updateLabelFacing();
+  for (const li of lblList.children){
+    const id=li.dataset.cat;
+    li.querySelector('input').checked=S.cats.has(id);
+    li.classList.toggle('off-view', !viewShows(id));
+  }
+  labelsBtn.setAttribute('aria-pressed', String(S.cats.size>0));
+  lblCnt.textContent=`${S.cats.size}/${CATS.length}`;
+}
+let savedCats=null;
+function setCats(ids){ S.cats=new Set(ids); refreshLabels(); }
+function toggleAllLabels(){ if (S.cats.size){ savedCats=[...S.cats]; setCats([]); } else setCats(savedCats||DEFAULT_CATS); }
+function openMenu(open){ lblMenu.hidden=!open; labelsBtn.setAttribute('aria-expanded', String(open)); }
+labelsBtn.addEventListener('click', ()=>openMenu(lblMenu.hidden));
+lblList.addEventListener('change', e=>{
+  const i=e.target.closest('input[data-cat]'); if (!i) return;
+  if (i.checked) S.cats.add(i.dataset.cat); else S.cats.delete(i.dataset.cat);
+  refreshLabels();
+});
+lblList.addEventListener('click', e=>{
+  const b=e.target.closest('button[data-only]'); if (!b) return;
+  const c=CATS.find(c=>c.id===b.dataset.only);
+  setCats([c.id]); if (!viewShows(c.id)) setView(c.best);
+});
+lblMenu.querySelector('.lm-head').addEventListener('click', e=>{
+  const b=e.target.closest('button[data-set]'); if (b) setCats(b.dataset.set==='all' ? CATS.map(c=>c.id) : []);
+});
+document.addEventListener('pointerdown', e=>{ if (!lblMenu.hidden && !e.target.closest('.lbl')) openMenu(false); });
+
+const cut=document.getElementById('cut'), cutOut=document.getElementById('cutOut');
+function applyCut(){
+  const v=+cut.value, off=v>=16.9;
+  clipPlane.constant = off ? 400 : v;
+  sectionFrame.visible=!off; sectionFrame.position.z=v; setCutSides(!off); shadowDirty=true;
+  cutOut.textContent = off ? 'off' : `z ${v>=0?'+':''}${v.toFixed(1)}`;
+}
+cut.addEventListener('input', applyCut);
+
+/* ---------- camera presets ---------- */
+const PRESETS = {
+  iso:   { p:[68,58,90],  t:[0,6,0] },
+  front: { p:[0,12,118],  t:[0,4,0] },
+  back:  { p:[-118,16,-14],t:[0,4,0] },
+  top:   { p:[0,128,0.01],t:[0,0,0] },
+  board: { p:[27.8,86.3,3], t:[-11.5,2,3] },     // 65° down from the battery side, board long axis across the screen
+};
+const tween = { active:false, p:new THREE.Vector3(), t:new THREE.Vector3() };
+const fitScale = () => THREE.MathUtils.clamp(1.45/camera.aspect, 1, 2.3);
+function goCam(name, instant=false){
+  const pr=PRESETS[name], f=fitScale();
+  tween.t.set(...pr.t); tween.p.set(...pr.p).sub(tween.t).multiplyScalar(f).add(tween.t);
+  if (instant || reduceMotion){ camera.position.copy(tween.p); controls.target.copy(tween.t); tween.active=false; }
+  else tween.active=true;
+}
+document.querySelector('.cams').addEventListener('click', e=>{ const b=e.target.closest('button[data-cam]'); if (b) goCam(b.dataset.cam); });
+controls.addEventListener('start', ()=>{ tween.active=false; });
+
+/* intro: camera eases in from further out while the lid settles */
+goCam('iso', true);
+if (!reduceMotion){ camera.position.sub(controls.target).multiplyScalar(1.5).add(controls.target); goCam('iso'); }
+else S.lid=0;
+
+/* ---------- theme application ---------- */
+function applyTheme(){
+  scene.background.set(tok('--scene-bg')); scene.fog.color.set(tok('--scene-bg'));
+  drawFloor(); lineMat.color.set(tok('--leader')); dotMat.color.set(tok('--leader'));
+  shadowMat.opacity = parseFloat(tok('--shadow-op'));
+  blobMat.opacity = effectiveTheme()==='dark' ? 0.95 : 0.5;
+  syncThemeBtn();
+}
+themeBtn.addEventListener('click', ()=>{
+  root.dataset.theme = effectiveTheme()==='dark' ? 'light' : 'dark';
+  try { localStorage.setItem('pod-theme', root.dataset.theme); } catch {}
+  applyTheme();
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+applyTheme();
+/* deep link: #view=exploded&power=charging&cam=front&cut=3.8&labels=conn,chg */
+if (matchMedia('(max-width:720px)').matches) S.cats=new Set();
+const init = Object.assign({}, window.__POD_INIT||{}, Object.fromEntries(new URLSearchParams(location.hash.slice(1))));
+setView(VIEWS[init.view] ? init.view : 'closed');
+setPower(STATUS[init.power] ? init.power : 'battery');
+if (init.cut){ cut.value = init.cut; }
+if (init.labels) setCats(init.labels==='none' ? [] : init.labels.split(',').filter(id=>CATS.some(c=>c.id===id)));
+applyCut();
+if (PRESETS[init.cam]) goCam(init.cam, true);
+if (init.view){ const V=VIEWS[S.view]; S.lid=V.lid; S.xiao=V.xiao; S.plug=V.plug; S.enc=V.enc; S.usb=S.power==='battery'?0:1; }
+
+/* ---------- picking ---------- */
+const ray=new THREE.Raycaster(), ptr=new THREE.Vector2(); let ptrDirty=false, ptrIn=false, downAt=null;
+const card=document.getElementById('card');
+const ACCENT=new THREE.Color(0x00876c);
+function visibleChain(o){ for (let n=o;n;n=n.parent) if (!n.visible) return false; return true; }
+function partOf(o){ for (let n=o;n;n=n.parent) if (n.userData.part) return n; return null; }
+function pick(){
+  ray.setFromCamera(ptr, camera);
+  const hits=ray.intersectObjects(pickables, false);
+  for (const h of hits){
+    if (!visibleChain(h.object)) continue;
+    if (clipPlane.constant<300 && h.point.z>clipPlane.constant) continue;
+    const p=partOf(h.object);
+    if ((p===baseG || p===lidG) && S.enc<0.5) continue;
+    if (h.object.material.opacity!==undefined && h.object.material.transparent && h.object.material.opacity<0.3 && !(p===pipeG)) continue;
+    return p;
+  }
+  return null;
+}
+function highlight(p, on){
+  if (!p) return;
+  p.traverse(o=>{
+    if (!o.isMesh || o.userData.noPick) return;
+    for (const m of (Array.isArray(o.material)?o.material:[o.material])){
+      if (!m.emissive || m.userData.noHL) continue;
+      if (on){ m.emissive.copy(ACCENT); m.emissiveIntensity=0.22; }
+      else { m.emissive.copy(m.userData.baseE); m.emissiveIntensity=m.userData.baseEI; }
+    }
+  });
+}
+function showCard(p){
+  const info = p?.userData.part;
+  if (!info){ card.className='card panel empty'; card.innerHTML='<h2>Point at a part for details. Click to focus on it.</h2>'; return; }
+  card.className='card panel';
+  card.innerHTML=`<h2>${info.name}</h2><div class="spec">${info.spec}</div><p>${info.note}</p>${S.pinned===p?'<div class="pin">Pinned. Press Esc or click empty space to release.</div>':''}`;
+}
+function setHover(p){
+  if (p===S.hovered) return;
+  if (S.hovered && S.hovered!==S.pinned) highlight(S.hovered,false);
+  S.hovered=p; if (p) highlight(p,true);
+  canvas.style.cursor = p ? 'pointer' : '';
+  showCard(p || S.pinned);
+}
+canvas.addEventListener('pointermove', e=>{ ptr.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1); ptrDirty=true; ptrIn=true; });
+canvas.addEventListener('pointerleave', ()=>{ ptrIn=false; setHover(null); });
+canvas.addEventListener('pointerdown', e=>{ downAt=[e.clientX,e.clientY]; });
+canvas.addEventListener('pointerup', e=>{
+  if (!downAt || Math.hypot(e.clientX-downAt[0], e.clientY-downAt[1])>4) return;
+  ptr.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1);
+  const p=pick();
+  if (S.pinned && S.pinned!==p) highlight(S.pinned,false);
+  S.pinned=p;
+  if (p){
+    highlight(p,true);
+    const box=new THREE.Box3().setFromObject(p), c=box.getCenter(new THREE.Vector3());
+    if (p===qG) c.set(-25, 3, JST.z); else if (p===usbG) c.set(XC, 3, 18);
+    tween.t.copy(c); tween.p.copy(camera.position).sub(controls.target).add(c);
+    if (reduceMotion){ camera.position.copy(tween.p); controls.target.copy(tween.t); } else tween.active=true;
+  }
+  showCard(p);
+});
+addEventListener('keydown', e=>{
+  if (e.target.closest('input')) return;
+  const views=['closed','open','xray','exploded','bare','board'];
+  if (e.key==='Escape' && !lblMenu.hidden){ openMenu(false); labelsBtn.focus(); return; }
+  if (e.key>='1' && e.key<='6') setView(views[+e.key-1]);
+  else if (e.key==='l' || e.key==='L') toggleAllLabels();
+  else if (e.key==='Escape' && S.pinned){ highlight(S.pinned,false); S.pinned=null; showCard(S.hovered); }
+});
+
+/* ---------- loop ---------- */
+const timer=new THREE.Timer(); timer.connect(document);
+const ease=(cur, tgt, k)=> cur+(tgt-cur)*k;
+renderer.setAnimationLoop(()=>{
+  timer.update();
+  const dt=Math.min(timer.getDelta(),0.05), t=timer.getElapsed();
+  const k=reduceMotion?1:1-Math.exp(-dt*6.5), kf=reduceMotion?1:1-Math.exp(-dt*9);
+  const V=VIEWS[S.view];
+
+  S.lid=ease(S.lid, V.lid, k); S.xiao=ease(S.xiao, V.xiao, k); S.plug=ease(S.plug, V.plug, k); S.enc=ease(S.enc, V.enc, kf);
+  lidG.position.y=S.lid; xiaoG.position.y=XY0+S.xiao; qG.position.x=S.plug; xiaoG.visible=S.view!=='board';
+
+  const op=S.enc, vis=op>0.015, xr=S.view==='xray'?1:0;
+  for (const m of [baseMat,lidMat]){ m.opacity=op; m.transparent=op<0.995; m.depthWrite=op>0.5; }
+  for (const m of encMeshes){ m.visible=vis; m.castShadow=op>0.6; }
+  edgeMat.opacity=ease(edgeMat.opacity, xr*0.55, kf);
+  const lidParts = (S.view==='bare' || S.view==='board') ? op : 1;          // foam + pipe leave with the lid
+  foamMat.transparent=lidParts<0.995; foamMat.opacity=lidParts; foamG.visible=lidParts>0.015;
+  pipeG.visible=lidParts>0.015;
+  baseG.visible = vis || edgeMat.opacity>0.01;
+  lidG.visible = vis || foamG.visible || edgeMat.opacity>0.01;
+
+  // power: USB plug, LED behaviour
+  const usbT = S.power==='battery'?0:1; S.usb=ease(S.usb, usbT, k);
+  usbG.visible=S.usb>0.01; usbG.position.z=(1-S.usb)*30;
+  let led=0, xl=0;
+  if (S.power==='charging'){ led=1; xl = Math.sin(t*7.3)+Math.sin(t*3.1) > 0.4 ? 1 : 0; }
+  if (S.power==='charged'){ led = (t%1.0)<0.5 ? 1 : 0; xl = Math.sin(t*7.3)+Math.sin(t*3.1) > 0.4 ? 1 : 0; }
+  S.led=ease(S.led, led, reduceMotion?1:1-Math.exp(-dt*30)); S.xled=ease(S.xled, xl, 1-Math.exp(-dt*30));
+  ledMat.emissiveIntensity=S.led*3.2; pipeMat.emissiveIntensity=S.led*1.4; ledLight.intensity=S.led*40;
+  xLedMat.emissiveIntensity=S.xled*2.5;
+
+  if (tween.active){
+    const kc=1-Math.exp(-dt*4.5);
+    camera.position.lerp(tween.p, kc); controls.target.lerp(tween.t, kc);
+    if (camera.position.distanceTo(tween.p)<0.05) tween.active=false;
+  }
+  const moving = Math.abs(S.lid-V.lid)+Math.abs(S.xiao-V.xiao)+Math.abs(S.plug-V.plug)+Math.abs(S.enc-V.enc)
+    + Math.abs(S.usb-(S.power==='battery'?0:1)) > 2e-3;
+  if (moving || shadowDirty){ key.shadow.needsUpdate = true; shadowDirty = moving; }  // one extra pass after motion settles
+  controls.update();
+  updateLabelFacing();
+  if (ptrDirty && ptrIn){ ptrDirty=false; setHover(pick()); }
+  renderer.render(scene, camera);
+  labelRenderer.render(scene, camera);
+});
+window.__podReady = true;
+
+addEventListener('resize', ()=>{
+  camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); labelRenderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>
