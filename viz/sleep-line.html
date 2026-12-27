@@ -6305,42 +6305,42 @@ const INFO = {
   unit: ['Chest unit', '46 × 44 × 17 mm with loops', 'The unit holds the electronics and the battery. It measures the trunk, reads the sensor in the mask and stores the night.'],
   lid: ['Lid', '', 'The lid snaps onto the lip of the base. Two posts push the carrier PCB down. To open the unit, pry the lid up at the slot.'],
   base: ['Base', '1.6 mm walls', 'The carrier PCB lies on a ledge. A thin wall makes a pocket for the battery.'],
-  loops: ['Strap loops', 'Proposal, not in the CAD', 'The strap goes over one bar, below the floor and over the other bar. So only the strap touches the chest. The bars are part of the base. You can wear the unit on the chest or on the back.'],
+  loops: ['Strap loops', 'Proposal, not in the CAD', 'The strap passes over both bars and under the base, so only the strap touches the chest. The bars are part of the base. Wear the unit on the chest (sternum) only.'],
   pry: ['Pry slot', '', 'Put a flat tool in this slot to lift the lid.'],
   posts: ['Press posts', 'Hold the PCB down', 'Two posts in the lid push the carrier PCB onto its ledge.'],
   foam: ['Foam pad', '20 × 24 mm', 'The pad fills the gap between the lid and the battery. It keeps the battery in its pocket.'],
-  pipe: ['Light pipe', 'Ø 1.8 mm', 'The pipe brings the light of the charge LED to the top of the lid.'],
-  strap: ['Chest strap', '25 mm wide in this model', 'The strap holds the unit on the breastbone. Stomach sleepers turn it, so the unit is on the back.'],
+  pipe: ['Light pipe', 'Ø 1.8 mm', 'The pipe brings the light of the status / charge LED to the top of the lid.'],
+  strap: ['Chest strap', '25 mm wide in this model', 'The strap holds the unit on the chest (sternum).'],
   battery: ['Battery', 'Li-Po, 3.7 V, 140 mAh', 'Jauch LP402025JU, 4.2 × 20.5 × 27 mm. After many charge cycles it can be 4.5 mm thick. Its wires go to J3. Do not connect them to the BAT pads of the XIAO.'],
   pcm: ['Protection circuit', '', 'A small board below the orange tape protects the cell.'],
   wires: ['Battery wires', '', 'The red wire is plus. The wires go over the pocket wall to the pads J3.'],
   pcb: ['Carrier PCB', '19 × 28.5 mm, 2 layers', 'The NeckPod carrier adds a charger, a charge limit, a power switch and the port for the mask cable. The traces in this model come from the KiCad file.'],
   xiao: ['XIAO MG24 Sense', 'Controller, IMU, Bluetooth', 'The module plugs into two sockets on the carrier PCB. It reads both motion sensors, stores the night and sends it to the phone.'],
   shield: ['RF shield', 'Covers SoC, IMU and flash', 'The metal can is part of the XIAO module.'],
-  pins: ['Header pins', '2 × 7, for J1 and J2', 'The pins carry power and signals between the module and the carrier PCB. They go 2.9 mm into the sockets at most. So remove the plastic strip and cut longer pins.'],
+  pins: ['Header pins', '2 × 7, for J1 and J2', 'The pins carry power and signals between the module and the carrier PCB. They insert at most 2.9 mm into the sockets, so remove the plastic strip and trim longer pins.'],
   plug: ['Mask cable plug', 'JST-SH, 4 pins', 'JST SHR-04V-S, 5 mm wide (7 mm with side ribs). The plug goes into the Qwiic port J4 through a 7.6 mm slot in the base.'],
   cable: ['Cable to the mask', '4 wires: 3.3 V, GND, I²C', ''],
   usbcable: ['USB-C cable', '5 V', 'Charge the unit in the evening. The same port loads the firmware.'],
-  usbc: ['USB-C port', '', 'The port charges the battery and loads the firmware. It is part of the XIAO. It sticks out of the lid slot by a hair: the shell ends 0.15 mm outside the wall.'],
+  usbc: ['USB-C port', '', 'The port charges the battery and loads the firmware. It is part of the XIAO, and its shell extends 0.15 mm past the wall.'],
   mask: ['Sleep mask', 'Carries the second IMU', 'The mask holds the head sensor in place without a headband.'],
-  imu2: ['Mask IMU', 'LSM6DS3TR-C, 6 axes', 'This sensor measures the tilt of the head. It is on a ready-made Adafruit board of 25.4 × 17.8 mm, away from the eyes, so that it cannot overheat the mask.'],
+  imu2: ['Mask IMU', 'LSM6DS3TR-C, 6 axes', 'This sensor measures head tilt. It sits on an Adafruit 25.4 × 17.8 mm breakout away from the eyes to keep heat off the mask.'],
   headaxis: ['Head-to-spine tilt', '', 'This is the angle between the trunk axis and the head axis. SleepLine tracks it the whole night.'],
   phone: ['Phone app', 'Reads the night', 'The app shows the tilt curve and the time in each position. It asks how stiff your neck is.'],
   flashmap: ['Memory map', '1024 sectors of 4 KB', 'Each tile is one sector of the flash chip. A bright tile holds a part of the night with a strong tilt.'],
   // carrier PCB
-  U1: ['Charger U1', 'MCP73831T, 4.20 V', 'It charges the battery from the 5 V of USB. R1 sets the current: 1000 V ÷ 15 kΩ = 67 mA.'],
+  U1: ['Charger U1', 'MCP73831T, 4.20 V', 'It charges the battery from 5 V USB. R1 sets the current to 67 mA (1000 V ÷ 15 kΩ).'],
   Q1: ['Charge limit Q1', 'DMN3042L, stops at 85 %', 'Q1 connects R1 to ground. The firmware switches Q1 off at about 85 %. Then the charger has no set current and stops.'],
   R1: ['R1', '15 kΩ, sets 67 mA', 'The resistor at the PROG pin sets the charge current.'],
-  R2: ['R2', '100 kΩ, pull-up for Q1', 'R2 keeps Q1 on while the pin D0 has no output level. So the battery also charges before the firmware runs.'],
+  R2: ['R2', '100 kΩ, pull-up for Q1', 'R2 keeps Q1 on while pin D0 is floating, so the battery charges even before the firmware runs.'],
   C1: ['C1', '4.7 μF, charger input', 'The capacitor keeps the 5 V input stable.'], C2: ['C2', '4.7 μF, battery side', 'The capacitor keeps the charger output stable.'],
   D2: ['Diode D2', '1N5819HW, Schottky', 'The battery feeds the 5 V pin of the XIAO through D2. When USB is in, D2 blocks.'],
-  D1: ['Charge LED D1', 'Orange, on pin D3', 'On: the battery charges. Blinking: the 85 % limit is reached. Off: the unit runs on its battery.'],
+  D1: ['Status / charge LED D1', 'Orange, driven by GPIO D3', 'On means charging. Blinking means the 85 % limit is reached. Off means running on battery.'],
   R3: ['R3', '470 kΩ, battery sense', 'R3 and R4 halve the battery voltage for the analog pin D2.'], R4: ['R4', '470 kΩ, battery sense', 'R3 and R4 halve the battery voltage for the analog pin D2.'],
-  R5: ['R5', '1 MΩ, USB sense', 'R5 and R6 halve the USB voltage for pin D1. So the firmware knows if USB is in.'], R6: ['R6', '1 MΩ, USB sense', 'R5 and R6 halve the USB voltage for pin D1. So the firmware knows if USB is in.'],
-  R7: ['R7', '1 kΩ, LED current', 'The resistor limits the current of the charge LED.'],
+  R5: ['R5', '1 MΩ, USB sense', 'R5 and R6 halve the USB voltage for pin D1 so the firmware detects USB power.'], R6: ['R6', '1 MΩ, USB sense', 'R5 and R6 halve the USB voltage for pin D1 so the firmware detects USB power.'],
+  R7: ['R7', '1 kΩ, LED current', 'The resistor limits the current of the status / charge LED.'],
   J1: ['Socket J1', 'Pins D0 to D6', 'Samtec SLW, 4.57 mm high. Charge control, USB sense, battery sense, LED and I²C go through this row. The tails reach 1.32 mm below the PCB and clear the floor by 0.48 mm.'], J2: ['Socket J2', '5 V, GND, 3.3 V, D7 to D10', 'Samtec SLW, 4.57 mm high. Power goes through the first three pins of this row. The tails reach 1.32 mm below the PCB and clear the floor by 0.48 mm.'],
   J3: ['Battery pads J3', '', 'The battery wires are soldered here. Pad 1 is plus.'], J4: ['Qwiic port J4', '3.3 V, GND, SDA, SCL', 'The cable to the sleep mask plugs in here. It carries power and I²C at 100 kHz.'],
-  SW1: ['Slide switch SW1', 'C&K PCM12SMTR', 'The switch connects the battery. The knob moves 1.5 mm. It is after the charger. So the battery also charges when the switch is off.'],
+  SW1: ['Slide switch SW1', 'C&K PCM12SMTR', 'The switch connects the battery, with 1.5 mm of slider travel. It sits after the charger, so the battery still charges when the switch is off.'],
   // XIAO
   U5: ['SoC EFR32MG24', 'Cortex-M33, 78 MHz, radio', 'It runs the firmware. It reads the IMUs over I²C, writes the flash over SPI and sends the data over Bluetooth LE.'],
   U7: ['Trunk IMU', 'LSM6DS3TR-C, 6 axes', 'It measures the acceleration and rotation of the trunk. It has its own I²C bus, so it does not collide with the mask IMU.'],
@@ -6357,7 +6357,7 @@ const INFO = {
   small: ['Small parts', 'Resistors, capacitors, coils', 'These parts filter the supply and match the antenna.'],
 };
 /** Closed view with the unit turned over. */
-const UNDER = { parts: ['loops', 'pry'], cam: { az: 38, el: 48, d: 176, fov: 36, t: [-10, 46, 4] }, title: 'Underside', text: 'This side points to the chest. The strap goes through both loops and lies flat below the floor, so only the strap touches you. Here the unit is without the strap and turned over.' };
+const UNDER = { parts: ['loops', 'pry'], cam: { az: 38, el: 48, d: 176, fov: 36, t: [-10, 46, 4] }, title: 'Underside', text: 'This side faces the chest. The strap runs through both loops and flat under the base, so only the strap touches you. Shown here upside down without the strap.' };
 /** Closed view with the dimension lines. All values come from ENC. */
 const SIZE = (() => {
   const E = ENC, Q = E.strap, n = v => String(+v.toFixed(2)), w = 2 * E.wall, mm = (...v) => v.map(n).join(' × ') + ' mm', l = 2 * E.hx, b = 2 * E.hz, h = E.top - E.y0;
@@ -6367,7 +6367,7 @@ const SIZE = (() => {
 })();
 /** Views: labels and camera. az 0 looks from the feet, 90 from the USB side. Distances in mm. */
 const VIEWS = {
-  closed: { name: 'Closed', parts: ['usbc', 'SW1', 'pipe', 'cable', 'imu2'], cam: { az: 27, el: 13, d: 236, fov: 40, t: [-46, 12, 6] }, title: 'Chest unit', text: 'This unit measures the angle between your head and your spine while you sleep. It helps you find the cause of neck pain.' },
+  closed: { name: 'Closed', parts: ['usbc', 'SW1', 'pipe', 'cable', 'imu2'], cam: { az: 27, el: 13, d: 236, fov: 40, t: [-46, 12, 6] }, title: 'Chest unit', text: 'This unit measures head-to-upper-trunk orientation overnight to show actual sleep positions and inform pillow fitting.' },
   open: { name: 'Open', parts: ['pipe', 'battery', 'pcm', 'xiao', 'usbc', 'pcb', 'plug', 'SW1'], cam: { az: 56, el: 37, d: 196, fov: 34, t: [-11, 14, 0] }, title: 'Open', text: 'The lid takes the foam pad and the light pipe with it. The XIAO sits in sockets above the carrier PCB. The battery has its own pocket.' },
   exploded: { name: 'Exploded', parts: ['lid', 'pipe', 'foam', 'xiao', 'usbc', 'battery', 'pcb', 'SW1', 'plug', 'base', 'loops'], cam: { az: 58, el: 13, d: 372, fov: 26, t: [0, 57, 0] }, title: 'Exploded', text: 'All parts in the order of assembly.' },
   xray: { name: 'X-ray', parts: ['pipe', 'xiao', 'battery', 'pcb', 'J1', 'J2', 'plug', 'SW1', 'usbc'], cam: { az: 62, el: 26, d: 152, fov: 34, t: [-2, 5, 0] }, title: 'X-ray', text: 'The parts in their real position. The free height above the XIAO is 1 mm at the USB-C shell.' },
@@ -6377,10 +6377,10 @@ const VIEWS = {
 /** Functions: part of the night (from, to), length of the clip in seconds, labels and camera. */
 const FNS = {
   charge: { name: 'Charge', from: NIGHT.plug, to: NIGHT.unplug - 1, sec: 17, rep: 26, parts: ['usbc', 'U1', 'R1', 'Q1', 'battery', 'D1'], cam: { az: 60, el: 44, d: 186, fov: 34, t: [-2, 10, 6] }, text: 'USB gives 5 V to the XIAO and to the charger U1. The charger fills the battery with 67 mA. At 85 % the firmware switches Q1 off and the charge stops.' },
-  power: { name: 'Power', from: NIGHT.unplug, to: NIGHT.bed - .5, sec: 13, rep: 70, parts: ['SW1', 'battery', 'D2', 'xiao', 'U2', 'J4'], cam: { az: 74, el: 47, d: 160, fov: 34, t: [-8, 10, 0] }, text: 'The slide switch connects the battery. The current goes through diode D2 to the 5 V pin of the XIAO. The XIAO makes 3.3 V, also for the sensor in the mask.' },
-  sense: { name: 'Sense', from: NIGHT.bed, to: 300, sec: 30, rep: 100, parts: ['imu2', 'headaxis', 'unit'], small: { d: 1500, t: [-150, -60, 0] }, cam: { az: 72, el: 10, d: 1270, fov: 33, t: [-110, -66, 0], world: true }, text: 'One motion sensor is on the chest and one is on the sleep mask. The difference between them is the tilt between head and spine.' },
-  log: { name: 'Log', from: 300, to: NIGHT.up - 1, sec: 24, rep: 440, parts: ['U7', 'U5', 'U8', 'flashmap', 'J4'], cam: { az: 66, el: 34, d: 118, fov: 32, t: [-8, 31, -2] }, text: 'The SoC reads both sensors over I²C. It writes the samples to the 4 MB flash memory. The phone is not necessary during the night.' },
-  sync: { name: 'Sync', from: NIGHT.up, to: NIGHT.off - 3, sec: 17, rep: 582, parts: ['ANT1', 'U5', 'U8'], cam: { az: 58, el: 13, d: 500, fov: 30, t: [-40, 56, -26] }, text: 'In the morning the unit sends the night to the phone over Bluetooth LE. The app shows your tilt and your positions. You add how stiff your neck is.' },
+  power: { name: 'Power', from: NIGHT.unplug, to: NIGHT.bed - .5, sec: 13, rep: 70, parts: ['SW1', 'battery', 'D2', 'xiao', 'U2', 'J4'], cam: { az: 74, el: 47, d: 160, fov: 34, t: [-8, 10, 0] }, text: 'The slide switch connects the battery through diode D2 to the XIAO 5 V pin. The XIAO generates 3.3 V for itself and for the mask sensor.' },
+  sense: { name: 'Sense', from: NIGHT.bed, to: 300, sec: 30, rep: 100, parts: ['imu2', 'headaxis', 'unit'], small: { d: 1500, t: [-150, -60, 0] }, cam: { az: 72, el: 10, d: 1270, fov: 33, t: [-110, -66, 0], world: true }, text: 'One motion sensor sits on the chest and one sits on the sleep mask. The difference between them is the tilt between head and upper trunk.' },
+  log: { name: 'Log', from: 300, to: NIGHT.up - 1, sec: 24, rep: 440, parts: ['U7', 'U5', 'U8', 'flashmap', 'J4'], cam: { az: 66, el: 34, d: 118, fov: 32, t: [-8, 31, -2] }, text: 'The SoC reads both sensors over I²C and writes the samples to 4 MB flash memory. No phone is needed overnight.' },
+  sync: { name: 'Sync', from: NIGHT.up, to: NIGHT.off - 3, sec: 17, rep: 582, parts: ['ANT1', 'U5', 'U8'], cam: { az: 58, el: 13, d: 500, fov: 30, t: [-40, 56, -26] }, text: 'In the morning the unit sends the night to the phone over Bluetooth LE. The app shows your tilt and sleep positions, and lets you log neck stiffness.' },
 };
 
 /* ---------- state ---------------------------------------------------------------- */
@@ -6862,8 +6862,8 @@ const panel = (() => {
   const meter = (mark = '') => `<div class="meter"><i data-r="bar"></i>${mark}</div>`;
   const POS = [[0, 'Back'], [90, 'Right side'], [-90, 'Left side'], [180, 'Stomach']];
   const LIVE = {
-    charge: { html: big('%', 'battery level') + meter('<b style="left:85%">85 % limit</b>') + `<dl>${row('Charge current', 'a')}${row('Charge LED', 'b')}</dl>` + sw('usb', 'USB cable'),
-      live: r => { r.big.value = Math.round(S_.soc * 100); r.bar.style.transform = `scaleX(${S_.soc})`; r.a.textContent = elec.chg ? '67 mA' : '0 mA'; r.b.textContent = elec.led === 'on' ? 'On: it charges' : elec.led === 'blink' ? 'Blinks: limit reached' : 'Off'; } },
+    charge: { html: big('%', 'battery level') + meter('<b style="left:85%">85 % limit</b>') + `<dl>${row('Charge current', 'a')}${row('Status / charge LED', 'b')}</dl>` + sw('usb', 'USB cable'),
+      live: r => { r.big.value = Math.round(S_.soc * 100); r.bar.style.transform = `scaleX(${S_.soc})`; r.a.textContent = elec.chg ? '67 mA' : '0 mA'; r.b.textContent = elec.led === 'on' ? 'On (charging)' : elec.led === 'blink' ? 'Blinking (85 % limit)' : 'Off'; } },
     power: { html: `<dl>${row('Source', 'a')}${row('3.3 V supply', 'b')}${row('Budget', 'c')}</dl>` + sw('sw', 'Slide switch SW1') + sw('usb', 'USB cable'),
       live: r => { r.a.textContent = elec.src === 'usb' ? 'USB, D2 blocks the battery' : elec.src === 'battery' ? 'Battery through D2' : 'None, the unit is off'; r.b.textContent = elec.powered ? 'On' : 'Off'; r.c.textContent = '14.9 mA on average for 8 h'; } },
     sense: { html: big('', 'between head and spine, simulated') + `<fieldset class="seg"><legend class="vh">Sleep position</legend>${POS.map(([a, n]) => `<label><input type="radio" name="pos" value="${a}"><span>${n}</span></label>`).join('')}</fieldset><label class="rg"><span>Pillow height</span><output data-r="pil"></output><input type="range" data-set="pillow" min="20" max="140" step="1"></label>`,
