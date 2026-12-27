@@ -507,7 +507,7 @@
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "NeckPod_Carrier.kicad_pro",
+    "filename": "ChestDevice_Carrier.kicad_pro",
     "version": 3
   },
   "net_settings": {
@@ -597,8 +597,8 @@
     "legacy_lib_list": [],
     "top_level_sheets": [
       {
-        "filename": "NeckPod_Carrier.kicad_sch",
-        "name": "NeckPod_Carrier",
+        "filename": "ChestDevice_Carrier.kicad_sch",
+        "name": "ChestDevice_Carrier",
         "uuid": "00000000-0000-0000-0000-000000000000"
       }
     ]

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate NeckPod_Carrier.kicad_sch from the KiCad standard libraries.
+"""Generate ChestDevice_Carrier.kicad_sch from the KiCad standard libraries.
 
 Every pin gets a short wire and a net label, so the netlist is defined in NETS below.
 Run: python3 tools/gen_sch.py  (from the project folder)
@@ -7,9 +7,9 @@ Run: python3 tools/gen_sch.py  (from the project folder)
 import re, uuid, math, os, sys
 
 LIB = "/usr/share/kicad/symbols"
-OUT = os.path.join(os.path.dirname(__file__), "..", "NeckPod_Carrier.kicad_sch")
+OUT = os.path.join(os.path.dirname(__file__), "..", "ChestDevice_Carrier.kicad_sch")
 ROOT_UUID = "5e1a0c2d-7f3b-4c1e-9a6d-2b8f0e4c1a01"
-PROJECT = "NeckPod_Carrier"
+PROJECT = "ChestDevice_Carrier"
 
 # ---------- tiny S-expression parser / writer ----------
 class Sym(str):
@@ -180,7 +180,7 @@ FLAGS = {"VBUS": (30.48, 177.8), "GND": (48.26, 177.8), "+3V3": (66.04, 177.8)}
 
 # (x, y), text, size, bold  – headings sit on y, notes hang below y
 TEXTS = [
-    ((20.32, 27.94), "Neck pod carrier PCB – XIAO MG24 Sense sockets, LiPo charger with 85 % limit, Qwiic port", 2.0, True),
+    ((20.32, 27.94), "Chest device carrier PCB, XIAO MG24 Sense sockets, LiPo charger with 85 % limit, Qwiic port", 2.0, True),
     ((20.32, 45.72), "XIAO MG24 Sense (plugs into J1/J2)", 1.6, True),
     ((20.32, 48.26), "J1/J2: Samtec SLW-107-01-T-S sockets.\nD0 CHG_EN · D1 USB_SENSE · D2/A2 VSENSE\nD3 LED · D4 SDA · D5 SCL\nNever connect the XIAO BAT pads.", 1.27, False),
     ((83.82, 45.72), "Charger – 1000 V / R1 = 67 mA, 4.20 V", 1.6, True),
@@ -271,7 +271,7 @@ def main():
 \t(uuid {q(ROOT_UUID)})
 \t(paper "A4")
 \t(title_block
-\t\t(title "Neck pod – carrier PCB for XIAO MG24 Sense")
+\t\t(title "Chest device carrier PCB for XIAO MG24 Sense")
 \t\t(date "2026-12-20")
 \t\t(rev "1.0")
 \t\t(company "Ubiquitous Computing WS26/27 – Thomas Roth, 2412519")

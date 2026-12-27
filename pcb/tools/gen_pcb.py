@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate NeckPod_Carrier.kicad_pcb: outline, placed footprints with nets, GND plane, antenna keep-out.
+"""Generate ChestDevice_Carrier.kicad_pcb: outline, placed footprints with nets, GND plane, antenna keep-out.
 
 Writes the board file as text (the pcbnew Python module of KiCad 10.0.8 crashes on Python 3.14).
 Placement follows viz/sleep-line.html. Model (x, z) maps to KiCad (100 + x + 11.5, 100 + z).
@@ -9,7 +9,7 @@ Freerouting 2.6.0 (DSN export -> freerouting -mp 30 -> SES import).
 
 Run from the project folder:
   python3 tools/gen_pcb.py
-  kicad-cli pcb drc --refill-zones --save-board --schematic-parity -o drc.rpt "$PWD/NeckPod_Carrier.kicad_pcb"
+  kicad-cli pcb drc --refill-zones --save-board --schematic-parity -o drc.rpt "$PWD/ChestDevice_Carrier.kicad_pcb"
 """
 import math, os, re, subprocess, sys, tempfile, uuid
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -17,8 +17,8 @@ from gen_sch import parse, dump, find, q, Sym, PARTS, lib_symbol
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PRJ = os.path.dirname(HERE)
-SCH = os.path.join(PRJ, "NeckPod_Carrier.kicad_sch")
-PCB = os.path.join(PRJ, "NeckPod_Carrier.kicad_pcb")
+SCH = os.path.join(PRJ, "ChestDevice_Carrier.kicad_sch")
+PCB = os.path.join(PRJ, "ChestDevice_Carrier.kicad_pcb")
 FPLIB = "/usr/share/kicad/footprints"
 U = lambda: str(uuid.uuid4())
 
@@ -150,7 +150,7 @@ def footprint(ref):
     out[last + 1:last + 1] = [prop(k, v) for k, v in fields.items()]
     # link to the schematic symbol
     i = next(k for k, c in enumerate(out) if isinstance(c, list) and c[0] == "at") + 1
-    out[i:i] = [[Sym("path"), "/" + uid], [Sym("sheetname"), "/"], [Sym("sheetfile"), "NeckPod_Carrier.kicad_sch"]]
+    out[i:i] = [[Sym("path"), "/" + uid], [Sym("sheetname"), "/"], [Sym("sheetfile"), "ChestDevice_Carrier.kicad_sch"]]
     return out
 
 items = [footprint(ref) for ref in sorted(comps)]
@@ -198,7 +198,7 @@ HEADER = '''(kicad_pcb
 \t(generator_version "10.0")
 \t(general (thickness 1.6) (legacy_teardrops no))
 \t(paper "A4")
-\t(title_block (title "Neck pod carrier PCB") (date "2026-12-20") (rev "1.0") (company "Ubiquitous Computing WS26/27"))
+\t(title_block (title "Chest device carrier PCB") (date "2026-12-20") (rev "1.0") (company "Ubiquitous Computing WS26/27"))
 \t(layers
 \t\t(0 "F.Cu" signal) (2 "B.Cu" signal)
 \t\t(9 "F.Adhes" user "F.Adhesive") (11 "B.Adhes" user "B.Adhesive")

@@ -8,7 +8,7 @@
 	)
 	(paper "A4")
 	(title_block
-		(title "Neck pod carrier PCB")
+		(title "Chest device carrier PCB")
 		(date "2026-12-20")
 		(rev "1.0")
 		(company "Ubiquitous Computing WS26/27")
@@ -191,7 +191,7 @@
 			)
 		)
 		(sheetname "/")
-		(sheetfile "NeckPod_Carrier.kicad_sch")
+		(sheetfile "ChestDevice_Carrier.kicad_sch")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -497,7 +497,7 @@
 			)
 		)
 		(sheetname "/")
-		(sheetfile "NeckPod_Carrier.kicad_sch")
+		(sheetfile "ChestDevice_Carrier.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -684,7 +684,7 @@
 			)
 		)
 		(sheetname "/")
-		(sheetfile "NeckPod_Carrier.kicad_sch")
+		(sheetfile "ChestDevice_Carrier.kicad_sch")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -990,7 +990,7 @@
 			)
 		)
 		(sheetname "/")
-		(sheetfile "NeckPod_Carrier.kicad_sch")
+		(sheetfile "ChestDevice_Carrier.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -1166,7 +1166,7 @@
 			)
 		)
 		(sheetname "/")
-		(sheetfile "NeckPod_Carrier.kicad_sch")
+		(sheetfile "ChestDevice_Carrier.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -1598,7 +1598,7 @@
 			)
 		)
 		(sheetname "/")
-		(sheetfile "NeckPod_Carrier.kicad_sch")
+		(sheetfile "ChestDevice_Carrier.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -1749,7 +1749,7 @@
 			)
 		)
 		(sheetname "/")
-		(sheetfile "NeckPod_Carrier.kicad_sch")
+		(sheetfile "ChestDevice_Carrier.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -1936,7 +1936,7 @@
 			)
 		)
 		(sheetname "/")
-		(sheetfile "NeckPod_Carrier.kicad_sch")
+		(sheetfile "ChestDevice_Carrier.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2307,7 +2307,7 @@
 			)
 		)
 		(sheetname "/")
-		(sheetfile "NeckPod_Carrier.kicad_sch")
+		(sheetfile "ChestDevice_Carrier.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2470,7 +2470,7 @@
 			)
 		)
 		(sheetname "/")
-		(sheetfile "NeckPod_Carrier.kicad_sch")
+		(sheetfile "ChestDevice_Carrier.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2670,7 +2670,7 @@
 			)
 		)
 		(sheetname "/")
-		(sheetfile "NeckPod_Carrier.kicad_sch")
+		(sheetfile "ChestDevice_Carrier.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2821,7 +2821,7 @@
 			)
 		)
 		(sheetname "/")
-		(sheetfile "NeckPod_Carrier.kicad_sch")
+		(sheetfile "ChestDevice_Carrier.kicad_sch")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -3089,7 +3089,7 @@
 			)
 		)
 		(sheetname "/")
-		(sheetfile "NeckPod_Carrier.kicad_sch")
+		(sheetfile "ChestDevice_Carrier.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -3510,7 +3510,7 @@
 			)
 		)
 		(sheetname "/")
-		(sheetfile "NeckPod_Carrier.kicad_sch")
+		(sheetfile "ChestDevice_Carrier.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -3661,7 +3661,7 @@
 			)
 		)
 		(sheetname "/")
-		(sheetfile "NeckPod_Carrier.kicad_sch")
+		(sheetfile "ChestDevice_Carrier.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -3812,7 +3812,7 @@
 			)
 		)
 		(sheetname "/")
-		(sheetfile "NeckPod_Carrier.kicad_sch")
+		(sheetfile "ChestDevice_Carrier.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -3999,7 +3999,7 @@
 			)
 		)
 		(sheetname "/")
-		(sheetfile "NeckPod_Carrier.kicad_sch")
+		(sheetfile "ChestDevice_Carrier.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -4412,7 +4412,7 @@
 			)
 		)
 		(sheetname "/")
-		(sheetfile "NeckPod_Carrier.kicad_sch")
+		(sheetfile "ChestDevice_Carrier.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
