@@ -5892,7 +5892,7 @@ const usbPlug = new THREE.Group(); device.add(usbPlug);
 /*  The body is a set of tubes. A tube is a stack of rings along the body. The shader draws the rings as lines.
     The proportions are those of an average adult. They are an illustration, not a measurement. */
 const BED_Y = CHEST_Y - 230, TRUNK_Y = CHEST_Y - 115;
-const pose = { phi: 0, dev: 0, pillow: 100, beta: 0, drift: 0 };     // roll of the trunk, side of the strap (0 chest, 180 back), pillow height, neck angle
+const pose = { phi: 0, dev: 0, pillow: 100, beta: 0, drift: 0 };     // roll of the trunk, strap offset (0 chest), pillow height, neck angle
 
 /** Monotone cubic interpolation through [x, a, b, ...] rows. */
 function table(rows) {
@@ -6158,8 +6158,8 @@ function applyPose() {
   const f = pose.phi * DEG, s2 = Math.sin(f) ** 2, front = Math.abs(pose.phi) > 90, h = 115 + 60 * s2;
   pose.beta = neckAngle(pose.phi, pose.pillow) + pose.drift; neck.beta = pose.beta * DEG; neck.up.set(0, Math.cos(f), -Math.sin(f)); neck.yaw = -78 * DEG * smooth(105, 175, Math.abs(pose.phi)) * Math.sign(pose.phi || 1); neck.solve();
   body.rotation.x = f; const cy = BED_Y + h; body.position.set(0, cy - TRUNK_Y * Math.cos(f), -TRUNK_Y * Math.sin(f)); body.updateMatrix();
-  // the unit sits on the strap. For the stomach pose the strap is turned, so the unit is on the back.
-  const g = pose.dev * DEG; deviceMount.rotation.x = g; deviceMount.position.set(0, TRUNK_Y - TRUNK_Y * Math.cos(g), -TRUNK_Y * Math.sin(g)); deviceMount.updateMatrix();
+  // the unit sits on the strap on the chest.
+  deviceMount.rotation.x = 0; deviceMount.position.set(0, 0, 0); deviceMount.updateMatrix();
   torso.update(); const up = neck.up.clone(), wb = front ? 0 : 1 - s2, wf = front ? 1 - s2 : 0;
   if (pose.phi !== limbs.phi) for (const k of ['ar', 'al', 'lr', 'll']) { const a = pose.phi >= 0 ? LP[k] : LP[mirror[k]], mz = pose.phi >= 0 ? 1 : -1; limbs[k].update(LP[k].b.map((p, i) => { const s = a.s[i], q = LP[k].f[i]; return V3(p[0] * wb + s[0] * s2 + q[0] * wf, p[1] * wb + s[1] * s2 + q[1] * wf, p[2] * wb + s[2] * mz * s2 + q[2] * wf); }), up); }
   limbs.phi = pose.phi; mask.update(); layCable(); const c = bend(V3(-400, -105, 0)).applyMatrix4(body.matrix); pillow.update(pose.pillow, c.x, c.z);
@@ -6173,7 +6173,7 @@ const clock = m => { const t = (21 * 60 + 30 + Math.round(m)) % 1440; return Str
 /** Start minute and roll angle of the trunk: 0 back, 90 right side, -90 left side. */
 const POSES = [[76, 0], [118, 90], [205, 0], [262, -90], [358, 90], [421, 0], [470, -90]];
 const poseAt = m => { let p = 0; for (const [t, a] of POSES) if (m >= t) p = a; return p; };
-const poseName = a => { const r = Math.abs(a); return r < 45 ? 'Back' : r > 135 ? 'Stomach' : a > 0 ? 'Right side' : 'Left side'; };
+const poseName = a => Math.abs(a) < 45 ? 'Back' : a > 0 ? 'Right side' : 'Left side';
 
 const BATT = { cap: 140, charge: 1000 / 15, limit: .85, start: .52, draw: 11 };   // mAh, mA (1000 V / 15 kΩ), stop limit, start level, assumed average draw in mA
 const LOG = { rate: 80, size: 4 * 1024 * 1024, sectors: 1024 };                    // assumed: 5 samples/s of 16 byte
@@ -6407,7 +6407,7 @@ const target = () => {
   if (S_.fn) return ARR[S_.fn]; if (S_.under) return ARR.under; if (S_.view === 'closed' || S_.view === 'open' || S_.view === 'exploded') { // the slider mixes the three arrangements
     const e = S_.ex, a = e <= 1 ? ARR.closed : ARR.open, b = e <= 1 ? ARR.open : ARR.exploded, t = e <= 1 ? e : e - 1; if (t === 0) return a; if (t === 1) return b; const o = {}; for (const k in a) o[k] = Array.isArray(a[k]) ? a[k].map((v, i) => lerp(v, b[k][i], t)) : lerp(a[k], b[k], t); return o; }
   return ARR[S_.view]; };
-const bodySt = { v: 1, d: 0 }, usbSt = { v: 0, d: 0 }, swSt = { v: 1, d: 0 }, rollSt = { v: 0, d: 0 }, devSt = { v: 0, d: 0 }, pilSt = { v: 100, d: 0 }, dimSt = { v: 0, d: 0 }, hotSt = { v: 0, d: 0 }, flipSt = { v: 0, d: 0 }, underSt = { v: 0, d: 0 };
+const bodySt = { v: 1, d: 0 }, usbSt = { v: 0, d: 0 }, swSt = { v: 1, d: 0 }, rollSt = { v: 0, d: 0 }, pilSt = { v: 100, d: 0 }, dimSt = { v: 0, d: 0 }, hotSt = { v: 0, d: 0 }, flipSt = { v: 0, d: 0 }, underSt = { v: 0, d: 0 };
 
 /** Electrical state, derived from USB, switch and charge level. */
 const elec = { chg: false, powered: false, src: 'none', limit: false, led: 'off' };
@@ -6487,7 +6487,7 @@ const poseKey = { a: '', b: '' }, driftSt = { v: 0, d: 0 };
 /** Body, pillow, mask and cable. They are rebuilt only when the pose changes. */
 const inBed = () => S_.t >= NIGHT.bed - 1 && S_.t < NIGHT.up;
 /** Goal of each spring that moves the body: body, roll, side of the strap, pillow, small movements. */
-const bodyGoals = () => { const bed = inBed(), phi = S_.fn === 'sense' ? (S_.roll ?? poseAt(S_.t)) : 0, i = Math.floor(S_.t), auto = S_.fn === 'sense' && S_.roll === null && bed; return [[bodySt, bed ? 1 : 0, 1.2], [rollSt, phi, 1.15], [devSt, Math.abs(phi) > 135 ? -180 : 0, 1.15], [pilSt, S_.pillow, .25], [driftSt, auto ? lerp(tilt.drift[i], tilt.drift[Math.min(i + 1, NIGHT.len)], S_.t - i) : 0, .3]]; };
+const bodyGoals = () => { const bed = inBed(), phi = S_.fn === 'sense' ? (S_.roll ?? poseAt(S_.t)) : 0, i = Math.floor(S_.t), auto = S_.fn === 'sense' && S_.roll === null && bed; return [[bodySt, bed ? 1 : 0, 1.2], [rollSt, phi, 1.15], [pilSt, S_.pillow, .25], [driftSt, auto ? lerp(tilt.drift[i], tilt.drift[Math.min(i + 1, NIGHT.len)], S_.t - i) : 0, .3]]; };
 function updateBody(dt) {
   for (const [q, v, sec] of bodyGoals()) damp(q, v, REDUCED && sec > 1 ? .01 : sec, dt); if (Math.abs(bodySt.v - (inBed() ? 1 : 0)) < .002) bodySt.v = inBed() ? 1 : 0;
   if (tilt.build(Math.round(S_.pillow))) { flashMap.fill(); onTilt(); }
@@ -6495,8 +6495,8 @@ function updateBody(dt) {
 }
 function placeBody() {
   G.uBody.value = clamp(bodySt.v);
-  const a = [rollSt.v.toFixed(2), devSt.v.toFixed(1), pilSt.v.toFixed(1), Math.round(driftSt.v * 20)].join(), b = [cur.lift.v.toFixed(2), cur.pcb0.v.toFixed(1), cur.pcb1.v.toFixed(2), flipSt.v.toFixed(3), underSt.v.toFixed(3), G.uBody.value.toFixed(4)].join();
-  if (a !== poseKey.a) { poseKey.a = a; poseKey.b = b; pose.phi = rollSt.v; pose.dev = devSt.v; pose.pillow = pilSt.v; pose.drift = driftSt.v; applyPose(); return true; }
+  const a = [rollSt.v.toFixed(2), pilSt.v.toFixed(1), Math.round(driftSt.v * 20)].join(), b = [cur.lift.v.toFixed(2), cur.pcb0.v.toFixed(1), cur.pcb1.v.toFixed(2), flipSt.v.toFixed(3), underSt.v.toFixed(3), G.uBody.value.toFixed(4)].join();
+  if (a !== poseKey.a) { poseKey.a = a; poseKey.b = b; pose.phi = rollSt.v; pose.pillow = pilSt.v; pose.drift = driftSt.v; applyPose(); return true; }
   if (b !== poseKey.b) { poseKey.b = b; layCable(); return true; }
   return false;
 }
@@ -6860,7 +6860,7 @@ const panel = (() => {
   const nb = t => t.replace(/USB-C|\d+ (?:mm|cm|V|MB|kHz|mA|kΩ|%)/g, '<span class="nb">$&</span>');
   const row = (k, id) => `<div><dt>${k}</dt><dd data-r="${id}"></dd></div>`;
   const meter = (mark = '') => `<div class="meter"><i data-r="bar"></i>${mark}</div>`;
-  const POS = [[0, 'Back'], [90, 'Right side'], [-90, 'Left side'], [180, 'Stomach']];
+  const POS = [[0, 'Back'], [90, 'Right side'], [-90, 'Left side']];
   const LIVE = {
     charge: { html: big('%', 'battery level') + meter('<b style="left:85%">85 % limit</b>') + `<dl>${row('Charge current', 'a')}${row('Status / charge LED', 'b')}</dl>` + sw('usb', 'USB cable'),
       live: r => { r.big.value = Math.round(S_.soc * 100); r.bar.style.transform = `scaleX(${S_.soc})`; r.a.textContent = elec.chg ? '67 mA' : '0 mA'; r.b.textContent = elec.led === 'on' ? 'On (charging)' : elec.led === 'blink' ? 'Blinking (85 % limit)' : 'Off'; } },
@@ -7042,7 +7042,7 @@ const SLOW = .027; let since = 0, gap = 0, still = 0, row = 0, fast = true, asle
 function frame() {
   timer.update(); const raw = timer.getDelta(); since += raw; gap += raw; if (!fast && since < SLOW && quiet > .15 && !hand.dirty && !labels.lively) return;
   const dt = Math.min(since, .05); since = 0; advance(dt);
-  fast = !started || cam.quick || rush || Math.abs(bodySt.d) > .01 || Math.abs(rollSt.d) + Math.abs(devSt.d) > 1 || Math.abs(pilSt.d) > 2 || Math.abs(hotSt.d) + Math.abs(dimSt.d) + Math.abs(fade.d) > .05;
+  fast = !started || cam.quick || rush || Math.abs(bodySt.d) > .01 || Math.abs(rollSt.d) > 1 || Math.abs(pilSt.d) > 2 || Math.abs(hotSt.d) + Math.abs(dimSt.d) + Math.abs(fade.d) > .05;
   if ((fast || gap >= SLOW) && (differs() || !started)) { draw(); if (fast && ++row > 2) quality.step(raw); else if (!fast) row = 0; gap = still = 0; } else { row = 0; still += dt; }
   if (still > 1.2 && !pace.v && !labels.busy && !labels.lively) { asleep = true; renderer.setAnimationLoop(null); }
 }
@@ -7068,7 +7068,7 @@ const intro = {
 intro.mark();
 cur.xray.v = 1; S_.t = 16; syncToTime(); S_.labels = false; bodySt.v = 0; G.uBody.value = 0;
 quality.set(1.5);
-tilt.build(100); flashMap.fill(); applyPose(); cable.base = cable.length; INFO.cable[2] = `The cable runs from the unit over the shoulder to the mask. In this model it is about ${Math.round(cable.base / 10)} cm long. A shorter path is an open design task.`;
+tilt.build(100); flashMap.fill(); applyPose(); cable.base = cable.length; INFO.cable[2] = 'The 500 mm flexible Qwiic cable (SparkFun PRT-17257) runs behind the ear and down the side of the neck to the sleep mask.';
 wires.update(M4(), V3()); picker.init(); labels.map.init(); onState(); nightUI.draw();
 // the line of the name lies on the horizon: 36 % from the top, see #mark in the styles
 const el0 = Math.atan((view.h / 2 + (FREE.y0 + FREE.y1 - view.h) / 2 - view.h * .36) / (view.h / 2) * Math.tan(18 * DEG)) / DEG; cam.jump({ az: 74, el: el0, d: 205, fov: 36, t: [4, 9, 0] }); cam.st.oy.v = (FREE.y0 + FREE.y1 - view.h) / 2;
