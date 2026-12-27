@@ -1,5 +1,5 @@
 /*
- * File: sleepline_step4.ino
+ * File: sleep-line_test.ino
  * Project: SleepLine (Ubiquitous Computing WS26/27, KIT)
  * Target: Seeed Studio XIAO MG24 Sense (Silicon Labs core 5.0.0)
  *
@@ -82,12 +82,12 @@ constexpr float UPRIGHT_AX_THRESHOLD_G    = 0.80f;
 constexpr float AXIS_DOMINANT_THRESHOLD_G = 0.80f;
 
 // Axis sign multipliers for matching the physical sternum enclosure mounting.
-// Adjust (+/-1.0f) after verifying orientation on the real chest unit.
+// Adjust (+/-1.0f) after verifying orientation on the real chest device.
 constexpr float AXIS_SIGN_X = 1.0f;
 constexpr float AXIS_SIGN_Y = 1.0f;
 constexpr float AXIS_SIGN_Z = 1.0f;
 
-// Future NeckPod carrier PCB pin map (from pcb/tools/gen_sch.py). Reserved,
+// Future chest device carrier PCB pin map (from pcb/tools/gen_sch.py). Reserved,
 // NOT configured while running on the bare XIAO MG24 Sense.
 constexpr uint8_t PIN_CHG_EN    = D0;
 constexpr uint8_t PIN_USB_SENSE = D1;
@@ -179,7 +179,7 @@ const char *lastPublishedPosture = "";
  *   #endif
  * which routes every I2C call onto the internal Wire1 bus (PB2/PB3).
  *
- * For Step 8 (neck pod + sleep mask):
+ * For Step 8 (chest device + sleep mask):
  *   1. Call `Wire.begin(); Wire.setClock(EXT_I2C_HZ);` (uses D4=SDA, D5=SCL;
  *      no extra pull-ups on the carrier PCB because the Adafruit 4503 has 10k).
  *   2. Implement a small direct `Wire` register driver for the external sensor
